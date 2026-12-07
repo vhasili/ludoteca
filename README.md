@@ -8,7 +8,7 @@ Juegos de mesa clásicos para jugar en casa, también sin conexión (app instala
 - **Dog** (próximamente)
 
 ## Publicar en GitHub Pages
-1. Crea un repositorio (por ejemplo `ludoteca`) y sube `index.html`, `sw.js`, `manifest.json`, `icon.svg`, `README.md` y la carpeta `fichas/` entera (los personajes animados). La carpeta `.claude/` no hace falta.
+1. Crea un repositorio (por ejemplo `ludoteca`) y sube `index.html`, `sw.js`, `manifest.json`, `icon.svg` y `README.md`. Los personajes animados ya van dentro de `index.html`; la carpeta `fichas/` es solo el original de los GIFs y no hace falta subirla. La carpeta `.claude/` tampoco.
 2. Settings → Pages → Branch `main`, carpeta `/ (root)`.
 3. Abre la dirección en el móvil o la tablet y elige "Añadir a pantalla de inicio". Tras la primera carga funciona sin internet.
 

@@ -314,20 +314,29 @@ const Snd={on:store.get('ludo.sound')!==false,ctx:null,
    PARCHÍS
    ========================================================= */
 const Parchis=(()=>{
-const PAL=[{n:'Amarillo',c:'#f2c230',d:'#a87c00',l:'#fff1b0'},{n:'Azul',c:'#2f6fd6',d:'#173f8a',l:'#c4d8fb'},{n:'Rojo',c:'#d8402f',d:'#8e2216',l:'#f8c6bd'},{n:'Verde',c:'#2e9e5b',d:'#17623a',l:'#bfe8cd'},{n:'Morado',c:'#8a4fc4',d:'#552a85',l:'#dfcbf3'},{n:'Naranja',c:'#f07c1e',d:'#9b4c0b',l:'#fdd5b2'}];
+const BASE=[{n:'Amarillo',c:'#f2c230',d:'#a87c00',l:'#fff1b0'},{n:'Azul',c:'#2f6fd6',d:'#173f8a',l:'#c4d8fb'},{n:'Rojo',c:'#d8402f',d:'#8e2216',l:'#f8c6bd'},{n:'Verde',c:'#2e9e5b',d:'#17623a',l:'#bfe8cd'},{n:'Morado',c:'#8a4fc4',d:'#552a85',l:'#dfcbf3'},{n:'Naranja',c:'#f07c1e',d:'#9b4c0b',l:'#fdd5b2'}];
+/* COLS[brazo] = color base; con 4 jugadores se puede jugar con Morado o Naranja */
+let COLS=[0,1,2,3,4,5],PAL=BASE.slice();
+const okCols=c=>Array.isArray(c)&&c.length===6&&[0,1,2,3,4,5].every(k=>c.includes(k));
+function applyCols(c){COLS=okCols(c)?c.slice():[0,1,2,3,4,5];PAL=COLS.map(k=>BASE[k])}
 const NEUTRAL={c:'#d9cfb8',d:'#a89a7c',l:'#ece4d1'};
 const TYPES=[['human','Persona'],['cpu1','Máquina · fácil'],['cpu2','Máquina · media'],['cpu3','Máquina · difícil']];
 const TYPEL=Object.fromEntries(TYPES);
 const W=54,H=32;
 const armsFor=n=>n===2?{N:4,arms:[0,2]}:n===3?{N:4,arms:[0,1,2]}:{N:n,arms:[...Array(n).keys()]};
 const defSeats=()=>[{type:'human',name:''}].concat([1,2,3,4,5].map(()=>({type:'cpu2',name:''})));
-let cfg=Object.assign({n:4,seats:defSeats(),triple:true,barrier:true,fast:false,teams:false,pairs:null},store.get('ludo.parchis.cfg')||{});
+let cfg=Object.assign({n:4,seats:defSeats(),triple:true,barrier:true,fast:false,teams:false,pairs:null,colors:null},store.get('ludo.parchis.cfg')||{});
 if(!Array.isArray(cfg.seats)||cfg.seats.length<6)cfg.seats=defSeats();
 let fichas=store.get('ludo.fichas')||{};
 /* aspecto de ficha por color: vacío = clásica, 'e:🦖' = dibujo, data:... = foto */
 const EMOJIS=['😀','😎','🐱','🐶','🦊','🐸','🦖','🦄','🐙','👻','🚀','⚽','👑','🍕','⭐','❤️'];
 const isEmo=v=>typeof v==='string'&&v.slice(0,2)==='e:';
-const tokHTML=a=>{const v=fichas[a],c=PAL[a];return`<span class="tok${v?' has':''}" style="--c:${c.c};--d:${c.d}">${isEmo(v)?v.slice(2):v?`<img src="${v}" alt="">`:''}</span>`};
+const GIFS=[['ninja','Ninja'],['samurai','Samurái'],['maga','Maga'],['arquero','Arquero'],['elfa','Elfa'],['enano','Enano'],['trol','Trol'],['orco','Orco'],['vikingo','Vikingo'],['dragon','Dragón'],['sirena','Sirena'],['alquimista','Alquimista'],['heroe','Héroe'],['pirata','Pirata']];
+const isGif=v=>typeof v==='string'&&v.slice(0,2)==='g:';
+const src=v=>isGif(v)?'fichas/'+v.slice(2)+'.gif':v;
+const fv=a=>fichas[COLS[a]];   /* aspecto de la ficha del brazo a */
+const tokV=(v,c)=>`<span class="tok${v?' has':''}" style="--c:${c.c};--d:${c.d}">${isEmo(v)?v.slice(2):v?`<img src="${src(v)}" alt="">`:''}</span>`;
+const tokHTML=a=>tokV(fv(a),PAL[a]);
 function saveFichas(){if(!store.set('ludo.fichas',fichas))$('#fmsg').textContent='No cabe en la memoria del navegador: se usará solo en esta sesión.'}
 /* parejas elegidas: equipo por puesto */
 const defPairs=n=>n===4?[0,1,0,1]:[0,1,2,0,1,2];
@@ -420,7 +429,10 @@ function drawBoard(){
  else s+=`<circle r="${E}" fill="#1f1a3a"/><circle r="${E-12}" fill="#fff8ea"/>`;
  for(let a=0;a<N;a++){const h=geo.home[a];
   s+=`<circle cx="${h.c[0]}" cy="${h.c[1]}" r="${h.r}" fill="${col(a,'c')}" stroke="${col(a,'d')}" stroke-width="5"/><circle cx="${h.c[0]}" cy="${h.c[1]}" r="${h.r-11}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`;
-  h.slots.forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="15" fill="#fff" fill-opacity=".3"/>`);
+  const hv=active.has(a)&&fv(a),R=h.r-12;
+  if(hv&&isEmo(hv))s+=`<text x="${h.c[0]}" y="${h.c[1]+4}" text-anchor="middle" dominant-baseline="central" font-size="${(R*1.25).toFixed(0)}" style="pointer-events:none">${hv.slice(2)}</text>`;
+  else if(hv)s+=`<clipPath id="hc${a}"><circle cx="${h.c[0]}" cy="${h.c[1]}" r="${R}"/></clipPath><image href="${src(hv)}" x="${h.c[0]-R}" y="${h.c[1]-R}" width="${2*R}" height="${2*R}" preserveAspectRatio="xMidYMid slice" clip-path="url(#hc${a})"/><circle cx="${h.c[0]}" cy="${h.c[1]}" r="${R}" fill="none" stroke="${col(a,'d')}" stroke-width="3"/>`;
+  h.slots.forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="15" fill="#fff" fill-opacity="${hv?'.55':'.3'}"/>`);
   s+=`<polygon points="${pts(geo.tri[a])}" fill="${col(a,'c')}" stroke="#1f1a3a" stroke-width="2.5"/>`;
   geo.pas[a].forEach(c=>s+=`<polygon points="${pts(c.poly)}" fill="${col(a,'l')}" stroke="${col(a,'d')}" stroke-opacity=".5" stroke-width="1.2"/>`);
  }
@@ -430,8 +442,8 @@ function drawBoard(){
   s+=`<text class="num${sal?' s':''}" x="${c.c[0]}" y="${c.c[1]}">${num(pos)}</text>`;
  }
  s+=`<g id="ghp"></g><g id="pcs">`;
- G.players.forEach((pl,p)=>pl.pcs.forEach((d,i)=>{const a=pl.arm,img=fichas[a];
-  s+=`<g class="pc" data-k="${p}-${i}" tabindex="-1" role="button" aria-label="Ficha ${PAL[a].n} ${i+1}"><circle r="19" fill="transparent"/><circle class="ring" r="16"/><circle r="12.5" cy="2" fill="rgba(0,0,0,.3)"/><circle r="12" fill="${PAL[a].d}"/>`+(isEmo(img)?`<circle r="10" fill="#fff"/><text y="1" text-anchor="middle" dominant-baseline="central" font-size="14" style="pointer-events:none">${img.slice(2)}</text>`:img?`<circle r="10" fill="#fff"/><image href="${img}" x="-10" y="-10" width="20" height="20" preserveAspectRatio="xMidYMid slice" clip-path="url(#pcl)"/>`:`<circle r="10" fill="url(#gp${a})"/><circle r="5" fill="none" stroke="${PAL[a].d}" stroke-opacity=".35" stroke-width="1.5"/>`)+`</g>`}));
+ G.players.forEach((pl,p)=>pl.pcs.forEach((d,i)=>{const a=pl.arm,img=fv(a);
+  s+=`<g class="pc" data-k="${p}-${i}" tabindex="-1" role="button" aria-label="Ficha ${PAL[a].n} ${i+1}"><circle r="19" fill="transparent"/><circle class="ring" r="16"/><circle r="12.5" cy="2" fill="rgba(0,0,0,.3)"/><circle r="12" fill="${PAL[a].d}"/>`+(isEmo(img)?`<circle r="10" fill="#fff"/><text y="1" text-anchor="middle" dominant-baseline="central" font-size="14" style="pointer-events:none">${img.slice(2)}</text>`:img?`<circle r="10" fill="#fff"/><image href="${src(img)}" x="-10" y="-10" width="20" height="20" preserveAspectRatio="xMidYMid slice" clip-path="url(#pcl)"/>`:`<circle r="10" fill="url(#gp${a})"/><circle r="5" fill="none" stroke="${PAL[a].d}" stroke-opacity=".35" stroke-width="1.5"/>`)+`</g>`}));
  s+=`</g><g id="ghm"></g><g id="fx"></g>`;
  const svg=$('#board');svg.setAttribute('viewBox',`${-E} ${-E} ${2*E} ${2*E}`);svg.innerHTML=s;
  pcEls={};$$('#pcs .pc').forEach(e=>pcEls[e.dataset.k]=e);
@@ -617,7 +629,7 @@ function finish(p){
  confetti();modal(`<h2 style="color:${PAL[pl.arm].d}">🏆 ${title}</h2><p>${G.teams?'Las ocho fichas de la pareja':`Las cuatro fichas ${esc(PAL[pl.arm].n.toLowerCase())}s`} han llegado a meta.</p><div class="go"><button class="btn" id="again">Revancha</button><button class="btn ghost" id="seeStats">📊 Estadísticas</button><button class="btn ghost" data-close data-hub>Ludoteca</button></div>`);
  $('#again').onclick=()=>{closeModal();newGame()};$('#seeStats').onclick=()=>openStats();
 }
-function save(){if(!G||G.over)return;store.set('ludo.parchis.save',{players:G.players.map(({type,name,arm,pcs})=>({type,name,arm,pcs})),cur:G.cur,opts:{triple:cfg.triple,barrier:cfg.barrier,teams:G.teams},pairs:G.pairs,stats:G.stats})}
+function save(){if(!G||G.over)return;store.set('ludo.parchis.save',{players:G.players.map(({type,name,arm,pcs})=>({type,name,arm,pcs})),cur:G.cur,opts:{triple:cfg.triple,barrier:cfg.barrier,teams:G.teams},pairs:G.pairs,cols:COLS,stats:G.stats})}
 
 /* ---- Estadísticas ---- */
 function statsHTML(){
@@ -666,6 +678,7 @@ function openStats(){
 function newGame(s){
  const n=s?s.players.length:cfg.n,{N,arms}=armsFor(n);
  if(s&&s.opts)Object.assign(cfg,s.opts);
+ applyCols(s?s.cols:cfg.colors);
  const players=s?s.players.map(q=>({...q,pcs:[...q.pcs]})):arms.map((a,i)=>{const st=cfg.seats[i];return{type:st.type,arm:a,pcs:[-1,-1,-1,-1],name:(st.name||'').trim()||(st.type==='human'?PAL[a].n:PAL[a].n+' (máquina)')}});
  const stats=s&&s.stats&&s.stats.rolls&&s.stats.rolls.length===players.length?s.stats:{rolls:players.map(()=>[0,0,0,0,0,0]),caps:players.map(()=>players.map(()=>0)),hist:[]};
  G={run:(G?G.run:0)+1,n,N,L:17*N,META:17*N+3,players,cur:s?s.cur:0,bonus:[],sixes:0,last:null,pick:null,over:false,teams:!!cfg.teams&&(n===4||n===6),stats};
@@ -680,6 +693,7 @@ function leave(){if(G){save();G.run++;G.pick=null;G.waitRoll=null;throwTok++}ren
 /* ---- Configuración ---- */
 function saveCfg(){store.set('ludo.parchis.cfg',cfg)}
 function renderSetup(){
+ applyCols(cfg.colors);
  const {arms}=armsFor(cfg.n);
  $('#nbtns').innerHTML=[2,3,4,5,6].map(k=>`<button class="seg${k===cfg.n?' on':''}" data-n="${k}" aria-pressed="${k===cfg.n}">${k}</button>`).join('');
  const tOn=(cfg.n===4||cfg.n===6)&&!!cfg.teams;if(tOn&&!okPairs(cfg.pairs,cfg.n))cfg.pairs=defPairs(cfg.n);
@@ -689,7 +703,7 @@ function renderSetup(){
  const tOk=cfg.n===4||cfg.n===6,half=cfg.n/2;
  $('#oTeams').disabled=!tOk;$('#oTeams').checked=tOk&&!!cfg.teams;$('#teamOpt').classList.toggle('off',!tOk);
  $('#teamNote').textContent=tOk?'Elige la pareja de cada jugador en la lista de abajo. Los compañeros no se comen entre sí y, cuando uno acaba, mueve las fichas de su pareja. Gana la primera pareja con las 8 fichas en meta.':'Disponible con 4 o 6 jugadores.';
- $('#fgrid').innerHTML=PAL.map((c,a)=>`<div class="fi"><div class="sw" style="--c:${c.c};--d:${c.d}">${isEmo(fichas[a])?`<span style="font-size:30px">${fichas[a].slice(2)}</span>`:fichas[a]?`<img src="${fichas[a]}" alt="">`:''}</div><b>${c.n}</b><label class="mini">Cambiar<input type="file" accept="image/*" data-a="${a}" hidden></label>${fichas[a]?`<button class="mini" data-del="${a}">Quitar</button>`:''}</div>`).join('');
+ $('#fgrid').innerHTML=BASE.map((c,a)=>`<div class="fi"><div class="sw" style="--c:${c.c};--d:${c.d}">${isEmo(fichas[a])?`<span style="font-size:30px">${fichas[a].slice(2)}</span>`:fichas[a]?`<img src="${src(fichas[a])}" alt="">`:''}</div><b>${c.n}</b><label class="mini">Cambiar<input type="file" accept="image/*" data-a="${a}" hidden></label>${fichas[a]?`<button class="mini" data-del="${a}">Quitar</button>`:''}</div>`).join('');
 }
 $('#nbtns').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;if(cfg.n!==+b.dataset.n)cfg.pairs=null;cfg.n=+b.dataset.n;saveCfg();renderSetup()});
 $('#seats').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;
@@ -700,18 +714,27 @@ $('#seats').addEventListener('change',e=>{if(e.target.classList.contains('nm'))r
 $('#seats').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)openPicker(+b.dataset.pick)});
 /* selector de ficha: color (cambia de puesto con quien lo tenga) y dibujo */
 function openPicker(i){
- const {arms}=armsFor(cfg.n),a=arms[i],st=cfg.seats[i],nm=(st.name||'').trim()||PAL[a].n,v=fichas[a];
+ applyCols(cfg.colors);
+ const {arms}=armsFor(cfg.n),a=arms[i],st=cfg.seats[i],nm=(st.name||'').trim()||PAL[a].n,v=fv(a),me=COLS[a],c=PAL[a];
+ const seatName=j=>(cfg.seats[j].name||'').trim()||PAL[arms[j]].n;
  modal(`<h2>🎨 Elige tu ficha</h2><p class="note" style="margin:0">${esc(nm)}</p>
- <h3>Color</h3><div class="pk">${arms.map((b,j)=>`<button data-col="${j}" class="${j===i?'on':''}">${tokHTML(b)}${PAL[b].n}${j!==i?`<small>cambia con ${esc((cfg.seats[j].name||'').trim()||PAL[b].n)}</small>`:'<small>tu color</small>'}</button>`).join('')}</div>
- <h3>Dibujo</h3><div class="pk"><button data-emo="" class="${!v?'on':''}"><span class="tok" style="--c:${PAL[a].c};--d:${PAL[a].d}"></span>Clásica</button>${EMOJIS.map(e=>`<button data-emo="${e}" class="${v==='e:'+e?'on':''}"><span class="tok has" style="--c:${PAL[a].c};--d:${PAL[a].d}">${e}</span></button>`).join('')}<label class="${v&&!isEmo(v)?'on':''}"><span class="tok has" style="--c:${PAL[a].c};--d:${PAL[a].d}">${v&&!isEmo(v)?`<img src="${v}" alt="">`:'📷'}</span>Tu foto<input type="file" accept="image/*" hidden></label></div>
+ <h3>Color</h3><div class="pk">${BASE.map((b,k)=>{const j=arms.indexOf(COLS.indexOf(k));
+  return`<button data-col="${k}" class="${k===me?'on':''}">${tokV(fichas[k],b)}${b.n}<small>${k===me?'tu color':j>=0?'cambia con '+esc(seatName(j)):'libre'}</small></button>`}).join('')}</div>
+ <h3>Personajes</h3><div class="pk">${GIFS.map(([g,l])=>`<button data-gif="${g}" class="${v==='g:'+g?'on':''}">${tokV('g:'+g,c)}${l}</button>`).join('')}</div>
+ <h3>Dibujo</h3><div class="pk"><button data-emo="" class="${!v?'on':''}">${tokV(null,c)}Clásica</button>${EMOJIS.map(e=>`<button data-emo="${e}" class="${v==='e:'+e?'on':''}">${tokV('e:'+e,c)}</button>`).join('')}<label class="${v&&!isEmo(v)&&!isGif(v)?'on':''}">${v&&!isEmo(v)&&!isGif(v)?tokV(v,c):`<span class="tok has" style="--c:${c.c};--d:${c.d}">📷</span>`}Tu foto<input type="file" accept="image/*" hidden></label></div>
  <div class="go"><button class="btn" data-close>¡Lista!</button></div>`);
- const mb=$('#mbody');
- mb.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const j=+b.dataset.col;if(j===i)return;
-  [cfg.seats[i],cfg.seats[j]]=[cfg.seats[j],cfg.seats[i]];if(Array.isArray(cfg.pairs)&&cfg.pairs.length===cfg.n)[cfg.pairs[i],cfg.pairs[j]]=[cfg.pairs[j],cfg.pairs[i]];
-  saveCfg();renderSetup();openPicker(j)});
- mb.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{const e=b.dataset.emo;if(e)fichas[a]='e:'+e;else delete fichas[a];saveFichas();renderSetup();openPicker(i)});
- mb.querySelector('input[type=file]').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{fichas[a]=r.result;saveFichas();renderSetup();openPicker(i)};r.readAsDataURL(f)};
+ const mb=$('#mbody'),setV=x=>{if(x)fichas[me]=x;else delete fichas[me];saveFichas();renderSetup();openPicker(i)};
+ mb.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{const k=+b.dataset.col;if(k===me)return;
+  /* el aspecto de la ficha viaja con el jugador */
+  const fa=fichas[me],fb=fichas[k];delete fichas[me];delete fichas[k];if(fa)fichas[k]=fa;if(fb)fichas[me]=fb;saveFichas();
+  const h=COLS.indexOf(k),j=arms.indexOf(h);
+  if(j>=0){[cfg.seats[i],cfg.seats[j]]=[cfg.seats[j],cfg.seats[i]];if(Array.isArray(cfg.pairs)&&cfg.pairs.length===cfg.n)[cfg.pairs[i],cfg.pairs[j]]=[cfg.pairs[j],cfg.pairs[i]];saveCfg();renderSetup();openPicker(j)}
+  else{const C=COLS.slice();[C[a],C[h]]=[C[h],C[a]];cfg.colors=C;saveCfg();renderSetup();openPicker(i)}});
+ mb.querySelectorAll('[data-gif]').forEach(b=>b.onclick=()=>setV('g:'+b.dataset.gif));
+ mb.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>setV(b.dataset.emo?'e:'+b.dataset.emo:null));
+ mb.querySelector('input[type=file]').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setV(r.result);r.readAsDataURL(f)};
 }
+
 ['oTriple:triple','oBarrier:barrier','oFast:fast','oTeams:teams'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg();if(k==='teams')renderSetup()})});
 $('#fgrid').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const a=+e.target.dataset.a;
  if(f.size>1.5e6)$('#fmsg').textContent='Imagen grande: puede que no se guarde. Mejor un GIF de menos de 1 MB.';

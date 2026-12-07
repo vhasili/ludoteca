@@ -4,7 +4,7 @@ Juegos de mesa clásicos para jugar en casa, también sin conexión (app instala
 
 ## Juegos
 - **Parchís** (listo): de 2 a 6 jugadores; los puestos que no son personas los juega la máquina (fácil, media o difícil).
-- **La escalera** (próximamente)
+- **La escalera** (listo): de 2 a 6 jugadores, con escaleras, serpientes, rebote en la meta y el 6 repite (opcionales).
 - **Dog** (próximamente)
 
 ## Publicar en GitHub Pages

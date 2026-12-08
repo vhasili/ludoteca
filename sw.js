@@ -1,6 +1,6 @@
 // Ludoteca: funciona sin conexión. Sube VERSION cada vez que cambies index.html.
 // La página se pide primero a internet (así siempre llega la última versión) y, sin conexión, sale de la caché.
-const VERSION='ludoteca-v25';
+const VERSION='ludoteca-v26';
 const FILES=['./','./index.html','./manifest.json','./icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))));self.clients.claim()});

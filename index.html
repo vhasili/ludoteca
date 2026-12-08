@@ -154,10 +154,12 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
    <h2>Jugadores</h2>
    <div id="seats"></div>
    <p class="note">Los puestos que no sean personas los juega la máquina.</p>
+   <h2>🎲 ¿Con qué dado jugáis?</h2>
+   <div id="oRealSeg" class="segs"><button class="seg" data-real="0">📱 Lo tira la app</button><button class="seg" data-real="1">🎲 Dado de verdad</button></div>
+   <p class="note">Con dado de verdad tiráis un dado físico (también por la máquina) y tocáis en la app el número que ha salido: la app solo hace de tablero, y el tablero se ve más grande.</p>
    <h2>Reglas de casa</h2>
    <label class="opt"><input type="checkbox" id="oTriple"><span><b>Tres seises seguidos</b><small>La última ficha que moviste vuelve a casa (si no está ya en el pasillo).</small></span></label>
    <label class="opt"><input type="checkbox" id="oBarrier"><span><b>Barreras</b><small>Dos fichas en la misma casilla no dejan pasar a nadie. Con un 6 hay que abrirla.</small></span></label>
-   <label class="opt"><input type="checkbox" id="oReal"><span><b>Dados de verdad</b><small>Tiráis un dado de verdad y tocáis en la app el número que ha salido. El tablero se pone lo más grande posible. También tiráis el dado por la máquina.</small></span></label>
    <label class="opt"><input type="checkbox" id="oFast"><span><b>Partida rápida</b><small>Animaciones y turnos de la máquina más ágiles.</small></span></label>
    <h2>Vuestras fichas</h2>
    <p class="note" style="margin-top:0">Pon una imagen o un GIF en cada color. Se guarda en este dispositivo.</p>
@@ -303,10 +305,12 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
    <h2>Jugadores</h2>
    <div id="eseats"></div>
    <p class="note">Pulsa «Ficha ▾» para elegir color y personaje. Los puestos que no sean personas los juega la máquina.</p>
+   <h2>🎲 ¿Con qué dado jugáis?</h2>
+   <div id="eoRealSeg" class="segs"><button class="seg" data-real="0">📱 Lo tira la app</button><button class="seg" data-real="1">🎲 Dado de verdad</button></div>
+   <p class="note">Con dado de verdad tiráis un dado físico (también por la máquina) y tocáis en la app el número que ha salido: la app solo hace de tablero, y el tablero se ve más grande.</p>
    <h2>Reglas de casa</h2>
    <label class="opt"><input type="checkbox" id="eoBounce"><span><b>Rebote en la meta</b><small>Si te pasas de la 100, rebotas hacia atrás. Sin rebote, hay que sacar el número justo.</small></span></label>
    <label class="opt"><input type="checkbox" id="eoSix"><span><b>El 6 repite</b><small>Con un 6 vuelves a tirar.</small></span></label>
-   <label class="opt"><input type="checkbox" id="eoReal"><span><b>Dados de verdad</b><small>Tiráis un dado de verdad y tocáis en la app el número que ha salido. El tablero se pone lo más grande posible. También tiráis el dado por la máquina.</small></span></label>
    <label class="opt"><input type="checkbox" id="eoFast"><span><b>Partida rápida</b><small>Animaciones y turnos de la máquina más ágiles.</small></span></label>
    <div class="go"><button id="estart" class="btn" style="font-size:18px;padding:12px 28px">Empezar partida</button></div>
   </div>
@@ -351,6 +355,14 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
 .pc2.sel{transform:translateY(-10px) rotate(-4deg);box-shadow:4px 9px 0 var(--edge);background:#fff4c2}
 .pc2.no{opacity:.4}.pc2:disabled{cursor:default}
 .pc2.deal{animation:boing .4s cubic-bezier(.2,1.6,.4,1) backwards;animation-delay:calc(var(--k)*80ms)}
+.rcards{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px}
+.rcards button{aspect-ratio:.72;padding:0;border-radius:10px;border:2.5px solid var(--edge);background:#fff;color:#1f1a3a;font:800 clamp(14px,4.2vw,20px) 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em;box-shadow:2px 3px 0 var(--edge);cursor:pointer;transition:transform .12s}
+.screen.real .rcards{grid-template-columns:repeat(5,1fr)}.screen.real .rcards button{font-size:17px}
+.rcards button.jk{background:linear-gradient(135deg,#ffd9e4,#d9ecff,#d8f5e3)}
+.rcards button:hover:not(:disabled){transform:translateY(-3px)}
+.rcards button.sel{background:#fff4c2;transform:translateY(-4px);box-shadow:3px 6px 0 var(--edge)}
+.rcards button:disabled{opacity:.3;cursor:default;box-shadow:none}.rcards button.sel:disabled{opacity:1}
+.rdisc{margin-top:10px;width:100%}
 .dchoice{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.dchoice:empty{display:none}
 .dchoice .btn{min-height:42px;padding:6px 14px;font-size:15px}
 .pl li.th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:800;padding:8px 4px 0;border:0;background:none}
@@ -394,6 +406,9 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
    <p class="note" id="dnote"></p>
    <h2>Equipos</h2>
    <div id="dteams"></div>
+   <h2>🃏 ¿Con qué cartas jugáis?</h2>
+   <div id="doRealSeg" class="segs"><button class="seg" data-real="0">📱 Las reparte la app</button><button class="seg" data-real="1">🃏 Cartas de verdad</button></div>
+   <p class="note">Con cartas de verdad repartís una baraja física con 2 comodines y, en cada turno, tocáis en la app la carta que se juega (también por la máquina): la app solo hace de tablero, y el tablero se ve más grande.</p>
    <h2>Reglas de casa</h2>
    <label class="opt" id="doTeamL"><input type="checkbox" id="doTeam"><span><b>Por equipos</b><small>Os ayudáis y ganáis juntos: por parejas (los de enfrente) o, con 6, también en dos equipos de tres. Sin equipos, cada uno juega para sí.</small></span></label>
    <label class="opt" id="doSwapL"><input type="checkbox" id="doSwap"><span><b>Regalar una carta</b><small>Al empezar cada ronda, cada uno le pasa una carta a su compañero.</small></span></label>
@@ -977,7 +992,7 @@ function renderSetup(){
  const tOn=(cfg.n===4||cfg.n===6)&&!!cfg.teams;if(tOn&&!okPairs(cfg.pairs,cfg.n))cfg.pairs=defPairs(cfg.n);
  const sname=i=>(cfg.seats[i].name||'').trim()||PAL[arms[i]].n,mateOf=i=>cfg.pairs.findIndex((t,j)=>j!==i&&t===cfg.pairs[i]);
  $('#seats').innerHTML=arms.map((a,i)=>{const st=cfg.seats[i];return`<div class="seat"><button class="fbtn" data-pick="${i}" aria-label="Elegir ficha de ${esc(sname(i))}">${tokHTML(a)}Ficha ▾</button><input class="nm" data-i="${i}" value="${esc(st.name)}" placeholder="${PAL[a].n}" maxlength="16" aria-label="Nombre del jugador ${PAL[a].n}"><select class="ty" data-i="${i}" aria-label="Quién juega ${PAL[a].n}">${TYPES.map(([v,l])=>`<option value="${v}"${v===st.type?' selected':''}>${l}</option>`).join('')}</select>${tOn?`<div class="pair">🤝 Pareja:<span class="dot" style="--c:${PAL[arms[mateOf(i)]].c}"></span><select class="pm2" data-i="${i}" aria-label="Pareja de ${esc(sname(i))}">${arms.map((b,j)=>j===i?'':`<option value="${j}"${j===mateOf(i)?' selected':''}>${esc(sname(j))}</option>`).join('')}</select></div>`:''}</div>`}).join('');
- $('#oTriple').checked=cfg.triple;$('#oBarrier').checked=cfg.barrier;$('#oFast').checked=cfg.fast;$('#oReal').checked=!!cfg.real;
+ $('#oTriple').checked=cfg.triple;$('#oBarrier').checked=cfg.barrier;$('#oFast').checked=cfg.fast;$$('#oRealSeg .seg').forEach(b=>{const on=+b.dataset.real===(cfg.real?1:0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  const tOk=cfg.n===4||cfg.n===6,half=cfg.n/2;
  $('#oTeams').disabled=!tOk;$('#oTeams').checked=tOk&&!!cfg.teams;$('#teamOpt').classList.toggle('off',!tOk);
  $('#teamNote').textContent=tOk?'Elige la pareja de cada jugador en la lista de abajo. Los compañeros no se comen entre sí y, cuando uno acaba, mueve las fichas de su pareja. Gana la primera pareja con las 8 fichas en meta.':'Disponible con 4 o 6 jugadores.';
@@ -1013,11 +1028,12 @@ function openPicker(i){
  mb.querySelector('input[type=file]').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setV(r.result);r.readAsDataURL(f)};
 }
 
-['oTriple:triple','oBarrier:barrier','oFast:fast','oReal:real','oTeams:teams'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg();if(k==='teams')renderSetup()})});
+['oTriple:triple','oBarrier:barrier','oFast:fast','oTeams:teams'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg();if(k==='teams')renderSetup()})});
 $('#fgrid').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const a=+e.target.dataset.a;
  if(f.size>1.5e6)$('#fmsg').textContent='Imagen grande: puede que no se guarde. Mejor un GIF de menos de 1 MB.';
  const r=new FileReader();r.onload=()=>{fichas[a]=r.result;if(!store.set('ludo.fichas',fichas)){$('#fmsg').textContent='No cabe en la memoria del navegador: se usará solo en esta sesión.'}else if(f.size<=1.5e6)$('#fmsg').textContent='';renderSetup()};r.readAsDataURL(f)});
 $('#fgrid').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;delete fichas[+b.dataset.del];store.set('ludo.fichas',fichas);renderSetup()});
+$('#oRealSeg').addEventListener('click',e=>{const b=e.target.closest('[data-real]');if(!b)return;cfg.real=b.dataset.real==='1';saveCfg();renderSetup()});
 $('#start').addEventListener('click',()=>{store.del('ludo.parchis.save');newGame()});
 
 /* ---- Eventos de partida ---- */
@@ -1204,7 +1220,7 @@ function leave(){if(G){save();G.run++;G.waitRoll=null;G.tap=null;Dice.stop()}ren
 function renderSetup(){
  $('#enbtns').innerHTML=[2,3,4,5,6].map(k=>`<button class="seg${k===cfg.n?' on':''}" data-n="${k}" aria-pressed="${k===cfg.n}">${k}</button>`).join('');
  $('#eseats').innerHTML=cfg.seats.slice(0,cfg.n).map((st,i)=>{const c=SH.BASE[st.color];return`<div class="seat"><button class="fbtn" data-pick="${i}" aria-label="Elegir ficha">${SH.tokV(SH.fichas()[st.color],c)}Ficha ▾</button><input class="nm" data-i="${i}" value="${esc(st.name)}" placeholder="${c.n}" maxlength="16" aria-label="Nombre del jugador ${c.n}"><select class="ty" data-i="${i}" aria-label="Quién juega ${c.n}">${TYPES.map(([v,l])=>`<option value="${v}"${v===st.type?' selected':''}>${l}</option>`).join('')}</select></div>`}).join('');
- $('#eoBounce').checked=cfg.bounce;$('#eoSix').checked=cfg.six;$('#eoFast').checked=cfg.fast;$('#eoReal').checked=!!cfg.real;
+ $('#eoBounce').checked=cfg.bounce;$('#eoSix').checked=cfg.six;$('#eoFast').checked=cfg.fast;$$('#eoRealSeg .seg').forEach(b=>{const on=+b.dataset.real===(cfg.real?1:0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 }
 function openPicker(i){
  const st=cfg.seats[i],me=st.color,c=SH.BASE[me],F=SH.fichas(),v=F[me],nm=(st.name||'').trim()||c.n;
@@ -1224,7 +1240,8 @@ function openPicker(i){
 $('#enbtns').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;cfg.n=+b.dataset.n;saveCfg();renderSetup()});
 $('#eseats').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(t.classList.contains('nm'))cfg.seats[i].name=t.value;else if(t.classList.contains('ty'))cfg.seats[i].type=t.value;saveCfg()});
 $('#eseats').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)openPicker(+b.dataset.pick)});
-['eoBounce:bounce','eoSix:six','eoFast:fast','eoReal:real'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg()})});
+['eoBounce:bounce','eoSix:six','eoFast:fast'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg()})});
+$('#eoRealSeg').addEventListener('click',e=>{const b=e.target.closest('[data-real]');if(!b)return;cfg.real=b.dataset.real==='1';saveCfg();renderSetup()});
 $('#estart').addEventListener('click',()=>{store.del('ludo.escalera.save');newGame()});
 
 /* ---- Eventos de partida ---- */
@@ -1255,7 +1272,7 @@ const Dog=(()=>{
 const SH=Parchis.shared;
 const TYPES=[['human','Persona'],['cpu1','Máquina · fácil'],['cpu2','Máquina · media'],['cpu3','Máquina · difícil']];
 const defSeats=()=>[0,1,2,3,4,5].map(k=>({type:k?'cpu3':'human',name:'',color:k}));
-let cfg=Object.assign({n:4,t3:false,seats:defSeats(),team:true,swap:true,fast:false},store.get('ludo.dog.cfg')||{});
+let cfg=Object.assign({n:4,t3:false,seats:defSeats(),team:true,swap:true,fast:false,real:false},store.get('ludo.dog.cfg')||{});
 if(!Array.isArray(cfg.seats)||cfg.seats.length<6||new Set(cfg.seats.map(x=>x.color)).size<6)cfg.seats=defSeats();
 const saveCfg=()=>store.set('ludo.dog.cfg',cfg);
 let NP=4,HS=16,L=64,R=380,TEAM=true,TS=2,NT=2;const SIZES=[6,5,4,3,2];
@@ -1433,6 +1450,11 @@ function cardHTML(c,k,o){return`<button class="pc2${isRed(c)?' red':''}${c.r==='
 const humans=()=>G.pl.filter(p=>p.type==='human').length;
 function shownHand(){if(G.viewer!=null)return G.viewer;if(humans()!==1)return null;return G.pl.findIndex(p=>p.type==='human')}
 function renderHand(){const v=shownHand(),box=$('#dhand');
+ if(cfg.real){$('#dhtitle').textContent='🃏 Cartas de verdad';const w=G.rw;G.dealt=false;
+  if(!w){box.innerHTML='<p class="note">Cada uno tiene sus cartas en la mano. Cuando os toque, tocad aquí la carta que se juega.</p>';return}
+  const u=G.ui,lock=!!(u&&(u.locked||u.busy)),cur=u&&u.sel!=null&&G.hands[w.a][0]?G.hands[w.a][0].r:null;
+  const ok=r=>r==='X'?RK.some(x=>opts(G.S,w.a,x).length>0):opts(G.S,w.a,r).length>0;
+  box.innerHTML=`<p class="note" style="margin:0 0 6px">${w.hum?'¿Qué carta juegas?':'¿Qué carta ha salido de la mano de '+esc(nm(w.a))+'?'} Las grises no se pueden jugar ahora.</p><div class="rcards">${[...RK,'X'].map(r=>`<button data-rc="${r}" class="${r==='X'?'jk':''}${r===cur?' sel':''}"${!ok(r)||lock?' disabled':''} aria-label="${r==='X'?'Comodín':r}">${r==='X'?'🃏':r}</button>`).join('')}</div><button class="btn ghost sm rdisc" data-rdisc="1"${lock?' disabled':''}>🗑️ No puede jugar ninguna: descartar la mano</button>`;return}
  if(v==null){$('#dhtitle').textContent='Cartas';box.innerHTML=`<p class="note">${humans()?'Las cartas están tapadas hasta que te toque.':'Juegan solo las máquinas.'}</p>`;return}
  $('#dhtitle').textContent=humans()>1?'Cartas de '+nm(v):'Tus cartas';
  const u=G.ui&&G.ui.a===v?G.ui:null,act=!!(u&&!u.busy&&!u.locked&&(u.mode==='give'||u.mode==='play')),H=G.hands[v],dl=G.dealt;G.dealt=false;
@@ -1552,6 +1574,8 @@ function describe(mv){if(mv.k==='out')return'saca una canica de la caseta';if(mv
 async function aiTurn(a,chk){msg(`${nm(a)} piensa…`);await sleep(sp(800));chk();
  const pick=aiChoose(a);
  if(!pick){discard(a);msg(`${nm(a)} no puede jugar ninguna carta y descarta la mano.`);Snd.t(200,.2,'sawtooth',.05);await sleep(sp(1400));chk();return}
+ await aiPlay(a,pick,chk)}
+async function aiPlay(a,pick,chk){
  const c=await useCard(a,pick.k,pick.r);
  if(pick.r==='7'){msg(`${nm(a)} juega ${cname(c,'7')}: reparte 7 pasos.`);await sleep(sp(650));chk();
   for(const part of pick.plan)await exec(a,{k:'mv',s:ctl(G.S,a),i:part.i,path:part.path},true,chk)}
@@ -1607,12 +1631,28 @@ async function commit7(p){const u=G.ui;if(!u||u.busy)return;u.busy=true;setChoic
   if(u.parts.length){msg(`Te quedan ${u.rem} paso${u.rem>1?'s':''} del 7: toca una canica.`);render();return}
   msg(`No se pueden usar los ${u.rem} pasos que quedan.`);await sleep(sp(1200))}
  endHuman()}
+/* ---- Cartas de verdad: la carta se elige en la app; la máquina decide qué hacer con la suya ---- */
+function realTurn(a,chk){return new Promise(res=>{const hum=G.pl[a].type==='human';G.rw={a,res,chk,hum};G.ui=null;
+ msg(hum?`${nm(a)}, juega una carta de tu mano y tócala aquí abajo.`:`🃏 Sacad una carta de la mano de ${nm(a)} sin mirar y tocadla aquí abajo: la máquina decide qué hace con ella.`);
+ setChoices([]);renderHand();render()})}
+async function realPick(r){const w=G.rw;if(!w)return;const u=G.ui;if(u&&(u.locked||u.busy))return;
+ const a=w.a,H=G.hands[a],card={r,s:'',id:1000+(G.rid=(G.rid||0)+1)};if(!H.length)H.push(card);else H[0]=card;
+ if(w.hum){G.ui={a,res:()=>{G.rw=null;w.res()},chk:w.chk,mode:'play',play:H.map((_,k)=>k===0),sel:null,r:null,os:[],parts:[],mi:null,rem:0,locked:false,busy:false};selectCard(0);return}
+ const rest=H.slice(1);G.hands[a]=[card];const pick=aiChoose(a);G.hands[a]=[card,...rest];
+ if(!pick){toast('Con esa carta no puede jugar: probad otra');return}
+ G.rw=null;renderHand();msg(`${nm(a)} piensa…`);
+ try{await sleep(sp(500));w.chk();await aiPlay(a,pick,w.chk)}catch(e){return}
+ w.res()}
+function realDisc(){const w=G.rw;if(!w)return;const u=G.ui;if(u&&(u.locked||u.busy))return;
+ G.ui=null;G.rw=null;setChoices([]);discard(w.a);msg(`${nm(w.a)} no puede jugar ninguna carta y descarta la mano.`);Snd.t(200,.2,'sawtooth',.05);render();
+ setTimeout(w.res,sp(1200))}
+function waitOk(t,b,chk){msg(t);return new Promise(r=>setChoices([{label:b,fn:()=>{setChoices([]);r()}}])).then(chk)}
 function humanGive(a){return new Promise(res=>{G.ui={a,mode:'give',res};msg(`${nm(a)}, toca la carta que le regalas a ${nm(mate(a))}.`);renderHand()})}
 async function ensureViewer(a,chk){if(humans()<=1||G.viewer===a)return;G.viewer=null;renderHand();
  $('#dveilname').textContent=nm(a);$('#dveil').hidden=false;await new Promise(r=>G.veil=r);$('#dveil').hidden=true;G.veil=null;chk();G.viewer=a;renderHand()}
 
 /* ---- Rondas ---- */
-function deal(){const d=deck(),n=SIZES[G.round%5];G.hands=range().map(()=>d.splice(0,n));G.cur=G.first;G.pile=null;G.dealt=true;
+function deal(){const d=deck(),n=SIZES[G.round%5];G.hands=cfg.real?range().map(()=>Array.from({length:n},()=>({r:'?',s:'',id:-1}))):range().map(()=>d.splice(0,n));G.cur=G.first;G.pile=null;G.dealt=true;
  msg(`Ronda ${G.round+1}: ${n} cartas para cada uno.`);for(let k=0;k<n;k++)setTimeout(()=>Snd.t(300+k*60,.05,'triangle',.06),k*80)}
 async function exchange(chk){const give=[];
  for(let k=0;k<NP;k++){const a=(G.first+k)%NP;renderPanelFor(a);
@@ -1629,12 +1669,13 @@ function renderPanelFor(a){const k=G.cur;G.cur=a;renderPanel();G.cur=k}
 function winner(){if(TEAM){for(let t=0;t<NT;t++)if(mates(t).every(x=>done(G.S,x)))return mates(t)}else for(let s=0;s<NP;s++)if(done(G.S,s))return[s];return null}
 async function loop(){const run=G.run,chk=()=>{if(!G||G.run!==run)throw'abort'};
  while(true){
-  if(G.phase==='deal'){deal();G.phase=TEAM&&cfg.swap?'ex':'play';renderAll();save();await sleep(sp(900));chk()}
-  if(G.phase==='ex'){await exchange(chk);G.phase='play';G.cur=G.first;save()}
+  if(G.phase==='deal'){deal();G.phase=TEAM&&cfg.swap?'ex':'play';renderAll();save();if(cfg.real)await waitOk(`Ronda ${G.round+1}: barajad y repartid ${SIZES[G.round%5]} cartas a cada uno.`,'🃏 ¡Repartidas!',chk);else await sleep(sp(900));chk()}
+  if(G.phase==='ex'){if(cfg.real)await waitOk('Cada uno le pasa una carta boca abajo a su compañero.','🎁 ¡Hecho!',chk);else await exchange(chk);G.phase='play';G.cur=G.first;save()}
   if(G.hands.every(h=>!h.length)){G.round++;G.first=(G.first+1)%NP;G.phase='deal';msg('Se acabaron las cartas: nueva ronda.');await sleep(sp(900));chk();continue}
   const a=G.cur;if(!G.hands[a].length){G.cur=(a+1)%NP;continue}
   renderPanel();save();
-  if(G.pl[a].type==='human'){await ensureViewer(a,chk);await humanTurn(a,chk);chk();if(humans()>1)G.viewer=null}
+  if(cfg.real){await realTurn(a,chk);chk()}
+  else if(G.pl[a].type==='human'){await ensureViewer(a,chk);await humanTurn(a,chk);chk();if(humans()>1)G.viewer=null}
   else await aiTurn(a,chk);
   chk();snap();renderAll();
   const w=winner();if(w)return finish(w);
@@ -1646,18 +1687,18 @@ function finish(w){G.over=true;store.del('ludo.dog.save');Snd.meta();confetti();
  <ol class="rank">${rk.map(({s,h})=>{const q=G.pl[s];return`<li style="--c:${colr(q).c}">${w.includes(s)?'🏆':'·'} ${SH.tokV(look(q),colr(q))}<span class="pn" style="flex:1">${esc(q.name)}<br><small>💥 ${q.kn} a la caseta · 😵 cazado ${q.kd} ${q.kd===1?'vez':'veces'} · 🃏 ${q.cards} cartas</small></span>🏠 ${h}/4</li>`}).join('')}</ol>
  <div class="go"><button class="btn" id="dagain">Revancha</button><button class="btn ghost" id="dseest">📊 Estadísticas</button><button class="btn ghost" data-close data-hub>Ludoteca</button></div>`);
  $('#dagain').onclick=()=>{closeModal();newGame()};$('#dseest').onclick=openStats}
-function save(){if(!G||G.over)return;store.set('ludo.dog.save',{st:G.st,pl:G.pl,S:G.S,hands:G.hands,round:G.round,first:G.first,cur:G.cur,phase:G.phase,pile:G.pile,opts:{team:cfg.team,swap:cfg.swap,t3:cfg.t3,n:NP}})}
+function save(){if(!G||G.over)return;store.set('ludo.dog.save',{st:G.st,pl:G.pl,S:G.S,hands:G.hands,round:G.round,first:G.first,cur:G.cur,phase:G.phase,pile:G.pile,opts:{team:cfg.team,swap:cfg.swap,t3:cfg.t3,n:NP,real:!!cfg.real}})}
 function newGame(s){
- if(s&&s.opts)Object.assign(cfg,s.opts);
+ if(s&&s.opts){Object.assign(cfg,s.opts);cfg.real=!!s.opts.real}
  geo(s?s.pl.length:cfg.n);TEAM=cfg.team&&canTeam(NP);TS=TEAM&&NP===6&&cfg.t3?3:2;NT=NP/TS;
  const pl=s?s.pl:cfg.seats.slice(0,cfg.n).map(st=>({type:st.type,color:st.color,kn:0,kd:0,cards:0,name:(st.name||'').trim()||(SH.BASE[st.color].n+(st.type!=='human'?' (máquina)':''))}));
  G={run:(G?G.run:0)+1,pl,S:s?s.S:{m:range().map(()=>[-1,-1,-1,-1]),f:range().map(()=>[false,false,false,false])},hands:s?s.hands:range().map(()=>[]),
   round:s?s.round:0,first:s?s.first:0,cur:s?s.cur:0,phase:s?s.phase:'deal',pile:s?s.pile:null,viewer:null,ui:null,veil:null,ch:[],over:false,dealt:false,hold:new Set(),st:s&&s.st&&s.st.caps?s.st:newSt()};
  if(!G.st.hist.length)snap();
- $('#dveil').hidden=true;drawBoard();setChoices([]);renderAll();msg('');show('dgame');
+ $('#dveil').hidden=true;$('#dgame').classList.toggle('real',!!cfg.real);G.rw=null;drawBoard();setChoices([]);renderAll();msg('');show('dgame');
  requestAnimationFrame(()=>requestAnimationFrame(()=>loop().catch(e=>{if(e!=='abort')console.error(e)})));
 }
-function leave(){if(G){G.run++;G.ui=null;G.veil=null;$('#dveil').hidden=true}renderHub();show('hub')}
+function leave(){if(G){G.run++;G.ui=null;G.rw=null;G.veil=null;$('#dveil').hidden=true}renderHub();show('hub')}
 
 /* ---- Estadísticas ---- */
 function newSt(){return{hist:[],caps:range().map(()=>Array(NP).fill(0)),cards:range().map(()=>Array(14).fill(0)),disc:Array(NP).fill(0)}}
@@ -1709,7 +1750,7 @@ function renderSetup(){
  $('#dnote').textContent=`Sois ${cfg.n} alrededor del circuito. Pulsa «Ficha ▾» para elegir color y personaje. Los puestos que no sean personas los juega la máquina.`;
  $('#dseats').innerHTML=cfg.seats.slice(0,cfg.n).map((st,i)=>{const c=SH.BASE[st.color];return`<div class="seat"><button class="fbtn" data-pick="${i}" aria-label="Elegir ficha">${SH.tokV(SH.fichas()[st.color],c)}Ficha ▾</button><input class="nm" data-i="${i}" value="${esc(st.name)}" placeholder="${c.n}" maxlength="16" aria-label="Nombre del jugador ${c.n}"><select class="ty" data-i="${i}" aria-label="Quién juega ${c.n}">${TYPES.map(([v,l])=>`<option value="${v}"${v===st.type?' selected':''}>${l}</option>`).join('')}</select></div>`}).join('');
  renderTeams();
- const ct=canTeam(cfg.n),tm=cfg.team&&ct;$('#doTeam').checked=tm;$('#doTeam').disabled=!ct;$('#doTeamL').classList.toggle('off',!ct);$('#doSwap').checked=cfg.swap;$('#doSwap').disabled=!tm;$('#doSwapL').classList.toggle('off',!tm);$('#doFast').checked=cfg.fast;
+ const ct=canTeam(cfg.n),tm=cfg.team&&ct;$('#doTeam').checked=tm;$('#doTeam').disabled=!ct;$('#doTeamL').classList.toggle('off',!ct);$('#doSwap').checked=cfg.swap;$('#doSwap').disabled=!tm;$('#doSwapL').classList.toggle('off',!tm);$('#doFast').checked=cfg.fast;$$('#doRealSeg .seg').forEach(b=>{const on=+b.dataset.real===(cfg.real?1:0);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
 }
 function renderTeams(){
  const S4=cfg.seats,n=cfg.n,N=i=>esc((S4[i].name||'').trim()||SH.BASE[S4[i].color].n),T=i=>SH.tokV(SH.fichas()[S4[i].color],SH.BASE[S4[i].color]);
@@ -1744,10 +1785,12 @@ $('#dteams').addEventListener('change',e=>{const m=/^dmate(\d)$/.exec(e.target.i
 $('#dteams').addEventListener('click',e=>{const b=e.target.closest('[data-t3]');if(!b)return;cfg.t3=b.dataset.t3==='1';saveCfg();renderSetup()});
 ['doTeam:team','doSwap:swap','doFast:fast'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg();renderSetup()})});
 $('#dnbtns').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;cfg.n=+b.dataset.n;saveCfg();renderSetup()});
+$('#doRealSeg').addEventListener('click',e=>{const b=e.target.closest('[data-real]');if(!b)return;cfg.real=b.dataset.real==='1';saveCfg();renderSetup()});
 $('#dstart').addEventListener('click',()=>{store.del('ludo.dog.save');newGame()});
 
 /* ---- Eventos de partida ---- */
-$('#dhand').addEventListener('click',e=>{const b=e.target.closest('.pc2');if(b&&!b.disabled)selectCard(+b.dataset.k)});
+$('#dhand').addEventListener('click',e=>{const b=e.target.closest('.pc2');if(b&&!b.disabled)selectCard(+b.dataset.k);
+ const r=e.target.closest('[data-rc]');if(r&&!r.disabled&&G)realPick(r.dataset.rc);const d=e.target.closest('[data-rdisc]');if(d&&!d.disabled&&G)realDisc()});
 $('#dchoice').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&G&&G.ch[+b.dataset.c])G.ch[+b.dataset.c].fn()});
 $('#dboard').addEventListener('click',e=>{if(!G)return;const g=e.target.closest('.dgh');if(g){const o=G.ch[+g.dataset.c];if(o)o.fn();return}const m=e.target.closest('.dm');if(m)clickMarble(m.dataset.k)});
 $('#dboard').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const m=e.target.closest('.dm');if(m){e.preventDefault();clickMarble(m.dataset.k)}});

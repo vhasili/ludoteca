@@ -157,6 +157,7 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
    <h2>Reglas de casa</h2>
    <label class="opt"><input type="checkbox" id="oTriple"><span><b>Tres seises seguidos</b><small>La última ficha que moviste vuelve a casa (si no está ya en el pasillo).</small></span></label>
    <label class="opt"><input type="checkbox" id="oBarrier"><span><b>Barreras</b><small>Dos fichas en la misma casilla no dejan pasar a nadie. Con un 6 hay que abrirla.</small></span></label>
+   <label class="opt"><input type="checkbox" id="oReal"><span><b>Dados de verdad</b><small>Tiráis un dado de verdad y tocáis en la app el número que ha salido. El tablero se pone lo más grande posible. También tiráis el dado por la máquina.</small></span></label>
    <label class="opt"><input type="checkbox" id="oFast"><span><b>Partida rápida</b><small>Animaciones y turnos de la máquina más ágiles.</small></span></label>
    <h2>Vuestras fichas</h2>
    <p class="note" style="margin-top:0">Pon una imagen o un GIF en cada color. Se guarda en este dispositivo.</p>
@@ -235,17 +236,37 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
 .dg.fire .dfire{opacity:1;animation:flick .1s ease-in-out infinite alternate}
 @keyframes flick{from{transform:scale(.8,.85)}to{transform:scale(1.1,1.12)}}
 .pc.burnt{filter:grayscale(1) brightness(.3)}
+/* dados de verdad: se toca el número que ha salido y el tablero se hace lo más grande posible */
+.rdice{display:none;margin:12px 0 4px}
+.rdice p{margin:0 0 8px;font-weight:800;font-size:14px;color:var(--mut)}
+.rgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.rgrid button{aspect-ratio:1;padding:0;border-radius:12px;border:2.5px solid var(--edge);background:#fff;box-shadow:2px 3px 0 var(--edge);cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+.rgrid button svg{width:82%;height:82%}
+.rgrid button:disabled{opacity:.35;cursor:default;box-shadow:none}
+.rdice.wait button{border-color:var(--c,var(--edge));box-shadow:2px 3px 0 var(--edge),inset 0 0 0 3px var(--c,#fff)}
+.rdice.wait button:hover{transform:translateY(-3px)}.rdice.wait button:active{transform:translateY(1px)}
+.real .drow{display:none}.real .rdice{display:block}
+.screen.real .top{max-width:none;padding:6px 12px}.screen.real .top h2{display:none}
+.screen.real .gw{max-width:none;grid-template-columns:minmax(0,1fr) 280px;gap:14px;padding:0 12px 12px}
+.screen.real .bwrap{max-width:calc(100svh - 66px)}
+.screen.real .bwrap.ebw{max-width:calc((100svh - 66px)*.91)}
+.screen.real .side{gap:12px;max-height:calc(100svh - 66px);overflow:auto;padding:0 8px 8px 0}
+.screen.real .card{padding:12px;box-shadow:5px 5px 0 var(--edge)}
+.screen.real .card.turn{box-shadow:5px 5px 0 var(--c,var(--edge)),5px 5px 0 3px var(--edge)}
+.screen.real .who b{font-size:21px}.screen.real .who .dot{width:30px;height:30px}
+@media(orientation:portrait){.screen.real .gw{grid-template-columns:minmax(0,1fr)}.screen.real .bwrap,.screen.real .bwrap.ebw{max-width:100%}.screen.real .side{max-height:none;overflow:visible;padding:0}}
 @media(max-width:880px){.gw{grid-template-columns:minmax(0,1fr)}.bwrap{max-width:100%}}
 @media(max-width:600px){.top h2{display:none}.top{padding:10px 12px}.gw{padding:0 10px 24px}}
 </style>
 <section id="game" class="screen">
- <div class="top"><button class="btn ghost sm" id="back">← Ludoteca</button><h2>Parchís</h2><span class="sp"></span><button class="btn ghost sm" id="snd">Sonido: sí</button><button class="btn ghost sm" id="statsBtn">Estadísticas</button><button class="btn ghost sm" id="rules">Reglas</button></div>
+ <div class="top"><button class="btn ghost sm" id="back">← Ludoteca</button><h2>Parchís</h2><span class="sp"></span><button class="btn ghost sm" id="realBtn"></button><button class="btn ghost sm" id="snd">Sonido: sí</button><button class="btn ghost sm" id="statsBtn">Estadísticas</button><button class="btn ghost sm" id="rules">Reglas</button></div>
  <div class="gw">
   <div class="bwrap"><svg id="board" role="img" aria-label="Tablero de parchís"></svg><div id="throw" class="throw" aria-hidden="true"></div></div>
   <aside class="side">
    <div class="card turn" id="turncard">
     <div class="who"><span id="tdot" class="dot"></span><div><small id="tkind">Turno</small><b id="tname"></b></div></div>
     <div class="drow"><div class="dice" id="dice" title="Tirar"><div class="cube" id="cube"></div></div><button id="roll" class="btn" disabled>Tirar dado</button></div>
+    <div class="rdice" id="rdice"><p>🎲 ¿Qué ha salido en el dado?</p><div class="rgrid"><button data-v="1" aria-label="Ha salido un 1" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="15" cy="15" r="2.6"/></g></svg></button><button data-v="2" aria-label="Ha salido un 2" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button><button data-v="3" aria-label="Ha salido un 3" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="15" cy="15" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button><button data-v="4" aria-label="Ha salido un 4" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="22" cy="8" r="2.6"/><circle cx="8" cy="22" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button><button data-v="5" aria-label="Ha salido un 5" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="22" cy="8" r="2.6"/><circle cx="15" cy="15" r="2.6"/><circle cx="8" cy="22" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button><button data-v="6" aria-label="Ha salido un 6" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="22" cy="8" r="2.6"/><circle cx="8" cy="15" r="2.6"/><circle cx="22" cy="15" r="2.6"/><circle cx="8" cy="22" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button></div></div>
     <p id="msg" class="msg" aria-live="polite"></p>
     <div id="mvs" class="mvs"></div>
    </div>
@@ -285,19 +306,21 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
    <h2>Reglas de casa</h2>
    <label class="opt"><input type="checkbox" id="eoBounce"><span><b>Rebote en la meta</b><small>Si te pasas de la 100, rebotas hacia atrás. Sin rebote, hay que sacar el número justo.</small></span></label>
    <label class="opt"><input type="checkbox" id="eoSix"><span><b>El 6 repite</b><small>Con un 6 vuelves a tirar.</small></span></label>
+   <label class="opt"><input type="checkbox" id="eoReal"><span><b>Dados de verdad</b><small>Tiráis un dado de verdad y tocáis en la app el número que ha salido. El tablero se pone lo más grande posible. También tiráis el dado por la máquina.</small></span></label>
    <label class="opt"><input type="checkbox" id="eoFast"><span><b>Partida rápida</b><small>Animaciones y turnos de la máquina más ágiles.</small></span></label>
    <div class="go"><button id="estart" class="btn" style="font-size:18px;padding:12px 28px">Empezar partida</button></div>
   </div>
  </div>
 </section>
 <section id="egame" class="screen">
- <div class="top"><button class="btn ghost sm" id="eback">← Ludoteca</button><h2>La escalera</h2><span class="sp"></span><button class="btn ghost sm" id="esnd">Sonido</button><button class="btn ghost sm" id="erules">Reglas</button></div>
+ <div class="top"><button class="btn ghost sm" id="eback">← Ludoteca</button><h2>La escalera</h2><span class="sp"></span><button class="btn ghost sm" id="erealBtn"></button><button class="btn ghost sm" id="esnd">Sonido</button><button class="btn ghost sm" id="erules">Reglas</button></div>
  <div class="gw">
   <div class="bwrap ebw"><svg id="eboard" role="img" aria-label="Tablero de la escalera"></svg><div id="ethrow" class="throw" aria-hidden="true"></div></div>
   <aside class="side">
    <div class="card turn" id="eturn">
     <div class="who"><span id="etdot" class="dot"></span><div><small id="etkind">Turno</small><b id="etname"></b></div></div>
     <div class="drow"><div class="dice" id="edice" title="Tirar"><div class="cube" id="ecube"></div></div><button id="eroll" class="btn" disabled>Tirar dado</button></div>
+    <div class="rdice" id="erdice"><p>🎲 ¿Qué ha salido en el dado?</p><div class="rgrid"><button data-v="1" aria-label="Ha salido un 1" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="15" cy="15" r="2.6"/></g></svg></button><button data-v="2" aria-label="Ha salido un 2" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button><button data-v="3" aria-label="Ha salido un 3" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="15" cy="15" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button><button data-v="4" aria-label="Ha salido un 4" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="22" cy="8" r="2.6"/><circle cx="8" cy="22" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button><button data-v="5" aria-label="Ha salido un 5" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="22" cy="8" r="2.6"/><circle cx="15" cy="15" r="2.6"/><circle cx="8" cy="22" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button><button data-v="6" aria-label="Ha salido un 6" disabled><svg viewBox="0 0 30 30" aria-hidden="true"><g fill="#1f1a3a"><circle cx="8" cy="8" r="2.6"/><circle cx="22" cy="8" r="2.6"/><circle cx="8" cy="15" r="2.6"/><circle cx="22" cy="15" r="2.6"/><circle cx="8" cy="22" r="2.6"/><circle cx="22" cy="22" r="2.6"/></g></svg></button></div></div>
     <p id="emsg" class="msg" aria-live="polite"></p>
    </div>
    <div class="card"><h3>Jugadores</h3><ul id="epl" class="pl"></ul></div>
@@ -578,7 +601,7 @@ const TYPEL=Object.fromEntries(TYPES);
 const W=54,H=32;
 const armsFor=n=>n===2?{N:4,arms:[0,2]}:n===3?{N:4,arms:[0,1,2]}:{N:n,arms:[...Array(n).keys()]};
 const defSeats=()=>[{type:'human',name:''}].concat([1,2,3,4,5].map(()=>({type:'cpu2',name:''})));
-let cfg=Object.assign({n:4,seats:defSeats(),triple:true,barrier:true,fast:false,teams:false,pairs:null,colors:null},store.get('ludo.parchis.cfg')||{});
+let cfg=Object.assign({n:4,seats:defSeats(),triple:true,barrier:true,fast:false,real:false,teams:false,pairs:null,colors:null},store.get('ludo.parchis.cfg')||{});
 if(!Array.isArray(cfg.seats)||cfg.seats.length<6)cfg.seats=defSeats();
 let fichas=store.get('ludo.fichas')||{};
 /* aspecto de ficha por color: vacío = clásica, 'e:🦖' = dibujo, data:... = foto */
@@ -748,13 +771,13 @@ const facesHTML=()=>[1,2,3,4,5,6].map(f=>`<div class="face f${f}">${[...Array(9)
 function buildDice(){$('#cube').innerHTML=facesHTML()}
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let throwTok=0;
-async function rollDice(){
- const v=1+Math.floor(Math.random()*6),r=ROT[v];
- Snd.roll();await throwDie(v);
+async function rollDice(real){
+ const v=real||1+Math.floor(Math.random()*6),r=ROT[v];
+ if(real)Snd.t(520,.08,'triangle',.08);else Snd.roll();await throwDie(v,!!real);
  $('#cube').style.transform=`rotateX(${r[0]}deg) rotateY(${r[1]}deg)`;
  return v;
 }
-async function throwDie(v){
+async function throwDie(v,still){
  const T=$('#throw'),box=T.parentNode,w=box.clientWidth,h=box.clientHeight,S=Math.max(50,Math.round(w*.12)),tok=++throwTok,r=ROT[v];
  T.style.setProperty('--ds',S+'px');T.style.setProperty('--c',PAL[G.players[G.cur].arm].c);
  T.innerHTML=`<div class="tsh"></div><div class="tdie"><div class="tcube">${facesHTML()}</div></div>`;
@@ -762,7 +785,7 @@ async function throwDie(v){
  const ex=w/2-S/2+(Math.random()-.5)*w*.14,ey=h/2-S/2+(Math.random()-.5)*h*.14;
  const tr=(x,y,k)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k})`;
  const shT=(x,y,k)=>`translate(${x.toFixed(1)}px,${(y+S*.82+(k-1)*S*1.4).toFixed(1)}px) scale(${(1.15-(k-1)*1.2).toFixed(2)})`;
- if(reduced()){die.style.transform=tr(ex,ey,1);sh.style.transform=shT(ex,ey,1);cube.style.transform=`rotateX(${r[0]}deg) rotateY(${r[1]}deg)`;await sleep(350);fadeThrow(tok);return}
+ if(still||reduced()){if(still)die.animate([{opacity:0,transform:tr(ex,ey,1.5)},{opacity:1,transform:tr(ex,ey,1)}],{duration:260,easing:'cubic-bezier(.2,1.6,.4,1)'});die.style.transform=tr(ex,ey,1);sh.style.transform=shT(ex,ey,1);cube.style.transform=`rotateX(${r[0]}deg) rotateY(${r[1]}deg)`;await sleep(350);fadeThrow(tok);return}
  const side=Math.random()<.5?1:-1,dur=cfg.fast?800:1450;
  const hitY=h*(.2+Math.random()*.22),bx=w*(side>0?.64:.36)-S/2;
  const P=[[side>0?-S*1.3:w+S*.3,h*.86],[side>0?w-S:0,hitY],[bx,h*.5-S/2],[(bx+ex)/2,(h*.5-S/2+ey)/2],[ex,ey]];
@@ -821,9 +844,11 @@ async function dragon(el,from,to,chk){
 
 /* ---- Flujo de turno ---- */
 function getRoll(p){
- if(G.players[p].type!=='human')return sleep(sp(550)).then(rollDice);
- return new Promise(res=>{$('#roll').disabled=false;$('#dice').classList.add('ready');G.waitRoll=()=>{$('#roll').disabled=true;$('#dice').classList.remove('ready');G.waitRoll=null;rollDice().then(res)}});
+ if(G.players[p].type!=='human'&&!cfg.real)return sleep(sp(550)).then(rollDice);
+ return new Promise(res=>{waitOn(true);G.waitRoll=v=>{waitOn(false);G.waitRoll=null;rollDice(v).then(res)}});
 }
+function waitOn(on){$('#roll').disabled=!on;$('#dice').classList.toggle('ready',on);$('#rdice').classList.toggle('wait',on);$$('#rdice button').forEach(b=>b.disabled=!on)}
+function applyReal(){$('#game').classList.toggle('real',!!cfg.real);$('#realBtn').textContent=cfg.real?'🎲 Dado de verdad':'🎲 Dado de la app';$('#realBtn').setAttribute('aria-pressed',!!cfg.real)}
 function choose(p,moves){
  if(G.players[p].type!=='human'){showGhosts(moves);$('#mvs').innerHTML='';return sleep(sp(650)).then(()=>{clearGhosts();return aiPick(p,moves)})}
  /* la persona mueve solo tocando la ficha: sin movimiento automático */
@@ -853,7 +878,7 @@ async function turn(){
  const run=G.run,chk=()=>{if(!G||G.run!==run)throw'abort'};
  const p=G.cur,pl=G.players[p],hum=pl.type==='human';G.sixes=0;G.last=null;G.bonus=[];renderPanel();save();
  while(true){
-  msg(hum?`${pl.name}, tira el dado`:`${pl.name} tira…`);
+  msg(hum?`${pl.name}, tira el dado`:cfg.real?`🎲 Tirad el dado por ${pl.name}`:`${pl.name} tira…`);
   const v=await getRoll(p);chk();G.stats.rolls[p][v-1]++;
   if(v===6){G.sixes++;if(cfg.triple&&G.sixes===3){
    const l=G.last,d=l&&G.players[l.p].pcs[l.i];
@@ -938,7 +963,7 @@ function newGame(s){
  if(G.teams){const t=s?s.pairs:cfg.pairs;G.pairs=okPairs(t,n)?[...t]:defPairs(n)}
  if(!stats.hist.length)snap();
  geo=buildGeo(N);document.body.classList.toggle('fast',!!cfg.fast);$('#throw').innerHTML='';
- drawBoard();renderPieces();renderPanel();clearGhosts();$('#roll').disabled=true;show('game');
+ drawBoard();renderPieces();renderPanel();clearGhosts();waitOn(false);applyReal();show('game');
  requestAnimationFrame(()=>requestAnimationFrame(()=>turn().catch(e=>{if(e!=='abort')console.error(e)})));
 }
 function leave(){if(G){save();G.run++;G.pick=null;G.waitRoll=null;throwTok++}renderHub();show('hub')}
@@ -952,7 +977,7 @@ function renderSetup(){
  const tOn=(cfg.n===4||cfg.n===6)&&!!cfg.teams;if(tOn&&!okPairs(cfg.pairs,cfg.n))cfg.pairs=defPairs(cfg.n);
  const sname=i=>(cfg.seats[i].name||'').trim()||PAL[arms[i]].n,mateOf=i=>cfg.pairs.findIndex((t,j)=>j!==i&&t===cfg.pairs[i]);
  $('#seats').innerHTML=arms.map((a,i)=>{const st=cfg.seats[i];return`<div class="seat"><button class="fbtn" data-pick="${i}" aria-label="Elegir ficha de ${esc(sname(i))}">${tokHTML(a)}Ficha ▾</button><input class="nm" data-i="${i}" value="${esc(st.name)}" placeholder="${PAL[a].n}" maxlength="16" aria-label="Nombre del jugador ${PAL[a].n}"><select class="ty" data-i="${i}" aria-label="Quién juega ${PAL[a].n}">${TYPES.map(([v,l])=>`<option value="${v}"${v===st.type?' selected':''}>${l}</option>`).join('')}</select>${tOn?`<div class="pair">🤝 Pareja:<span class="dot" style="--c:${PAL[arms[mateOf(i)]].c}"></span><select class="pm2" data-i="${i}" aria-label="Pareja de ${esc(sname(i))}">${arms.map((b,j)=>j===i?'':`<option value="${j}"${j===mateOf(i)?' selected':''}>${esc(sname(j))}</option>`).join('')}</select></div>`:''}</div>`}).join('');
- $('#oTriple').checked=cfg.triple;$('#oBarrier').checked=cfg.barrier;$('#oFast').checked=cfg.fast;
+ $('#oTriple').checked=cfg.triple;$('#oBarrier').checked=cfg.barrier;$('#oFast').checked=cfg.fast;$('#oReal').checked=!!cfg.real;
  const tOk=cfg.n===4||cfg.n===6,half=cfg.n/2;
  $('#oTeams').disabled=!tOk;$('#oTeams').checked=tOk&&!!cfg.teams;$('#teamOpt').classList.toggle('off',!tOk);
  $('#teamNote').textContent=tOk?'Elige la pareja de cada jugador en la lista de abajo. Los compañeros no se comen entre sí y, cuando uno acaba, mueve las fichas de su pareja. Gana la primera pareja con las 8 fichas en meta.':'Disponible con 4 o 6 jugadores.';
@@ -988,7 +1013,7 @@ function openPicker(i){
  mb.querySelector('input[type=file]').onchange=ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>setV(r.result);r.readAsDataURL(f)};
 }
 
-['oTriple:triple','oBarrier:barrier','oFast:fast','oTeams:teams'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg();if(k==='teams')renderSetup()})});
+['oTriple:triple','oBarrier:barrier','oFast:fast','oReal:real','oTeams:teams'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg();if(k==='teams')renderSetup()})});
 $('#fgrid').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const a=+e.target.dataset.a;
  if(f.size>1.5e6)$('#fmsg').textContent='Imagen grande: puede que no se guarde. Mejor un GIF de menos de 1 MB.';
  const r=new FileReader();r.onload=()=>{fichas[a]=r.result;if(!store.set('ludo.fichas',fichas)){$('#fmsg').textContent='No cabe en la memoria del navegador: se usará solo en esta sesión.'}else if(f.size<=1.5e6)$('#fmsg').textContent='';renderSetup()};r.readAsDataURL(f)});
@@ -998,6 +1023,8 @@ $('#start').addEventListener('click',()=>{store.del('ludo.parchis.save');newGame
 /* ---- Eventos de partida ---- */
 $('#roll').addEventListener('click',()=>G&&G.waitRoll&&G.waitRoll());
 $('#dice').addEventListener('click',()=>G&&G.waitRoll&&G.waitRoll());
+$('#rdice').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&!b.disabled&&G&&G.waitRoll)G.waitRoll(+b.dataset.v)});
+$('#realBtn').addEventListener('click',()=>{cfg.real=!cfg.real;saveCfg();applyReal();if(!cfg.real&&G&&G.waitRoll&&G.players[G.cur].type!=='human')G.waitRoll();toast(cfg.real?'Tirad un dado de verdad y tocad el número que salga':'Ahora tira el dado la app')});
 $('#board').addEventListener('click',e=>{const pc=e.target.closest('.pc');if(pc)tapPiece(pc.dataset.k)});
 $('#board').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const pc=e.target.closest('.pc');if(pc){e.preventDefault();tapPiece(pc.dataset.k)}});
 $('#statsBtn').addEventListener('click',openStats);
@@ -1026,7 +1053,7 @@ const Dice=(()=>{
  const rot=v=>`rotateX(${ROT[v][0]}deg) rotateY(${ROT[v][1]}deg)`;
  let tok=0;
  function fade(T,t,fast){setTimeout(()=>{if(t!==tok)return;[...T.children].forEach(c=>c.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}));setTimeout(()=>{if(t===tok)T.innerHTML=''},320)},fast?500:900)}
- async function toss(T,v,color,fast){
+ async function toss(T,v,color,fast,still){
   const box=T.parentNode,w=box.clientWidth,h=box.clientHeight,S=Math.max(50,Math.round(w*.12)),t=++tok,r=ROT[v];
   T.style.setProperty('--ds',S+'px');T.style.setProperty('--c',color);
   T.innerHTML=`<div class="tsh"></div><div class="tdie"><div class="tcube">${faces()}</div></div>`;
@@ -1034,7 +1061,7 @@ const Dice=(()=>{
   const ex=w/2-S/2+(Math.random()-.5)*w*.14,ey=h/2-S/2+(Math.random()-.5)*h*.14;
   const tr=(x,y,k)=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${k})`;
   const shT=(x,y,k)=>`translate(${x.toFixed(1)}px,${(y+S*.82+(k-1)*S*1.4).toFixed(1)}px) scale(${(1.15-(k-1)*1.2).toFixed(2)})`;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){die.style.transform=tr(ex,ey,1);sh.style.transform=shT(ex,ey,1);cube.style.transform=rot(v);await sleep(350);fade(T,t,fast);return}
+  if(still||matchMedia('(prefers-reduced-motion: reduce)').matches){if(still)die.animate([{opacity:0,transform:tr(ex,ey,1.5)},{opacity:1,transform:tr(ex,ey,1)}],{duration:260,easing:'cubic-bezier(.2,1.6,.4,1)'});die.style.transform=tr(ex,ey,1);sh.style.transform=shT(ex,ey,1);cube.style.transform=rot(v);await sleep(350);fade(T,t,fast);return}
   const side=Math.random()<.5?1:-1,dur=fast?800:1450,hitY=h*(.2+Math.random()*.22),bx=w*(side>0?.64:.36)-S/2;
   const P=[[side>0?-S*1.3:w+S*.3,h*.86],[side>0?w-S:0,hitY],[bx,h*.5-S/2],[(bx+ex)/2,(h*.5-S/2+ey)/2],[ex,ey]];
   const SC=[1.6,1.2,1,1.12,1],OFF=[0,.3,.6,.8,1],FR=[0,.48,.8,.94,1],EZ=['cubic-bezier(.3,.55,.55,1)','cubic-bezier(.2,.6,.4,1)','ease-in-out','ease-in','linear'];
@@ -1062,7 +1089,7 @@ const SNAKES={17:6,33:12,46:25,54:34,62:19,75:52,87:66,93:73,98:78};
 const SNK_COL=['#1fbf75','#ff5c8a','#8b5cf6','#ff8a3d','#3d7bff','#ffc83d','#ff5c8a','#1fbf75','#8b5cf6'];
 const TYPES=[['human','Persona'],['cpu','Máquina']];
 const defSeats=()=>[0,1,2,3,4,5].map(k=>({type:k?'cpu':'human',name:'',color:k}));
-let cfg=Object.assign({n:2,seats:defSeats(),bounce:true,six:false,fast:false},store.get('ludo.escalera.cfg')||{});
+let cfg=Object.assign({n:2,seats:defSeats(),bounce:true,six:false,fast:false,real:false},store.get('ludo.escalera.cfg')||{});
 if(!Array.isArray(cfg.seats)||cfg.seats.length<6||new Set(cfg.seats.map(x=>x.color)).size<6)cfg.seats=defSeats();
 const saveCfg=()=>store.set('ludo.escalera.cfg',cfg);
 let G=null,els={};
@@ -1114,7 +1141,7 @@ function renderPanel(){
 }
 
 /* ---- Movimiento ---- */
-async function roll(){const v=1+Math.floor(Math.random()*6);Snd.roll();await Dice.toss($('#ethrow'),v,colr(G.players[G.cur]).c,cfg.fast);$('#ecube').style.transform=Dice.rot(v);return v}
+async function roll(real){const v=real||1+Math.floor(Math.random()*6);if(real)Snd.t(520,.08,'triangle',.08);else Snd.roll();await Dice.toss($('#ethrow'),v,colr(G.players[G.cur]).c,cfg.fast,!!real);$('#ecube').style.transform=Dice.rot(v);return v}
 async function walk(p,v,chk){const q=G.players[p],el=els[p];el.parentNode.appendChild(el);el.classList.add('mv');
  let d=1;for(let k=0;k<v;k++){if(q.at===100)d=-1;q.at+=d;place(el,C(q.at));Snd.step();await sleep(sp(170));chk()}
  el.classList.remove('mv');renderPieces()}
@@ -1131,9 +1158,9 @@ async function turn(){
  const run=G.run,chk=()=>{if(!G||G.run!==run)throw'abort'};
  const p=G.cur,q=G.players[p],hum=q.type==='human';renderPanel();save();
  while(true){
-  msg(hum?`${q.name}, tira el dado`:`${q.name} tira…`);
+  msg(hum?`${q.name}, tira el dado`:cfg.real?`🎲 Tirad el dado por ${q.name}`:`${q.name} tira…`);
   let v;
-  if(hum)v=await new Promise(res=>{$('#eroll').disabled=false;$('#edice').classList.add('ready');G.waitRoll=()=>{$('#eroll').disabled=true;$('#edice').classList.remove('ready');G.waitRoll=null;roll().then(res)}});
+  if(hum||cfg.real)v=await new Promise(res=>{waitOn(true);G.waitRoll=r=>{waitOn(false);G.waitRoll=null;roll(r).then(res)}});
   else{await sleep(sp(500));chk();v=await roll()}
   chk();q.rolls++;renderPanel();
   if(q.at+v>100&&!cfg.bounce){msg(`Saca ${v}: le hace falta un ${100-q.at} justo para llegar a la 100.`);await sleep(sp(1300));chk();if(v===6&&cfg.six)continue;break}
@@ -1152,6 +1179,8 @@ async function turn(){
  }
  G.cur=(p+1)%G.players.length;turn().catch(e=>{if(e!=='abort')console.error(e)});
 }
+function waitOn(on){$('#eroll').disabled=!on;$('#edice').classList.toggle('ready',on);$('#erdice').classList.toggle('wait',on);$$('#erdice button').forEach(b=>b.disabled=!on)}
+function applyReal(){$('#egame').classList.toggle('real',!!cfg.real);$('#erealBtn').textContent=cfg.real?'🎲 Dado de verdad':'🎲 Dado de la app';$('#erealBtn').setAttribute('aria-pressed',!!cfg.real)}
 function finish(p){
  const q=G.players[p];G.over=true;store.del('ludo.escalera.save');Snd.meta();msg(`¡${q.name} llega a la 100 y gana!`);confetti();
  const rk=G.players.map((o,i)=>({o,i})).sort((a,b)=>b.o.at-a.o.at);
@@ -1166,7 +1195,7 @@ function newGame(s){
  const players=s?s.players.map(o=>({...o})):cfg.seats.slice(0,cfg.n).map(st=>({type:st.type,color:st.color,at:0,lad:0,snk:0,rolls:0,name:(st.name||'').trim()||(SH.BASE[st.color].n+(st.type==='cpu'?' (máquina)':''))}));
  G={run:(G?G.run:0)+1,players,cur:s?s.cur:0,over:false,wait:null,tap:null,waitRoll:null};
  Dice.stop();$('#ethrow').innerHTML='';$('#ecube').innerHTML=Dice.faces();
- drawBoard();renderPieces();renderPanel();$('#eroll').disabled=true;show('egame');
+ drawBoard();renderPieces();renderPanel();waitOn(false);applyReal();show('egame');
  requestAnimationFrame(()=>requestAnimationFrame(()=>turn().catch(e=>{if(e!=='abort')console.error(e)})));
 }
 function leave(){if(G){save();G.run++;G.waitRoll=null;G.tap=null;Dice.stop()}renderHub();show('hub')}
@@ -1175,7 +1204,7 @@ function leave(){if(G){save();G.run++;G.waitRoll=null;G.tap=null;Dice.stop()}ren
 function renderSetup(){
  $('#enbtns').innerHTML=[2,3,4,5,6].map(k=>`<button class="seg${k===cfg.n?' on':''}" data-n="${k}" aria-pressed="${k===cfg.n}">${k}</button>`).join('');
  $('#eseats').innerHTML=cfg.seats.slice(0,cfg.n).map((st,i)=>{const c=SH.BASE[st.color];return`<div class="seat"><button class="fbtn" data-pick="${i}" aria-label="Elegir ficha">${SH.tokV(SH.fichas()[st.color],c)}Ficha ▾</button><input class="nm" data-i="${i}" value="${esc(st.name)}" placeholder="${c.n}" maxlength="16" aria-label="Nombre del jugador ${c.n}"><select class="ty" data-i="${i}" aria-label="Quién juega ${c.n}">${TYPES.map(([v,l])=>`<option value="${v}"${v===st.type?' selected':''}>${l}</option>`).join('')}</select></div>`}).join('');
- $('#eoBounce').checked=cfg.bounce;$('#eoSix').checked=cfg.six;$('#eoFast').checked=cfg.fast;
+ $('#eoBounce').checked=cfg.bounce;$('#eoSix').checked=cfg.six;$('#eoFast').checked=cfg.fast;$('#eoReal').checked=!!cfg.real;
 }
 function openPicker(i){
  const st=cfg.seats[i],me=st.color,c=SH.BASE[me],F=SH.fichas(),v=F[me],nm=(st.name||'').trim()||c.n;
@@ -1195,12 +1224,14 @@ function openPicker(i){
 $('#enbtns').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;cfg.n=+b.dataset.n;saveCfg();renderSetup()});
 $('#eseats').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i;if(t.classList.contains('nm'))cfg.seats[i].name=t.value;else if(t.classList.contains('ty'))cfg.seats[i].type=t.value;saveCfg()});
 $('#eseats').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)openPicker(+b.dataset.pick)});
-['eoBounce:bounce','eoSix:six','eoFast:fast'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg()})});
+['eoBounce:bounce','eoSix:six','eoFast:fast','eoReal:real'].forEach(x=>{const [id,k]=x.split(':');$('#'+id).addEventListener('change',e=>{cfg[k]=e.target.checked;saveCfg()})});
 $('#estart').addEventListener('click',()=>{store.del('ludo.escalera.save');newGame()});
 
 /* ---- Eventos de partida ---- */
 $('#eroll').addEventListener('click',()=>G&&G.waitRoll&&G.waitRoll());
 $('#edice').addEventListener('click',()=>G&&G.waitRoll&&G.waitRoll());
+$('#erdice').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&!b.disabled&&G&&G.waitRoll)G.waitRoll(+b.dataset.v)});
+$('#erealBtn').addEventListener('click',()=>{cfg.real=!cfg.real;saveCfg();applyReal();if(!cfg.real&&G&&G.waitRoll&&G.players[G.cur].type!=='human')G.waitRoll();toast(cfg.real?'Tirad un dado de verdad y tocad el número que salga':'Ahora tira el dado la app')});
 const tapP=k=>{if(!G||!G.tap)return;if(+k===G.wait)G.tap();else toast('Toca tu ficha: la que da saltitos')};
 $('#eboard').addEventListener('click',e=>{const pc=e.target.closest('.epc');if(pc)tapP(pc.dataset.p)});
 $('#eboard').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const pc=e.target.closest('.epc');if(pc){e.preventDefault();tapP(pc.dataset.p)}});

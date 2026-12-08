@@ -472,6 +472,8 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
 .gzu.dead .in{transform:rotate(84deg);opacity:0}
 .gzu.gone{opacity:0;transition:opacity .6s}
 .gzu.used{opacity:.55}
+@media (prefers-reduced-motion:no-preference){.gzfuse{animation:gzfuse .35s steps(2) infinite}}
+@keyframes gzfuse{50%{opacity:.35}}
 @media (prefers-reduced-motion:no-preference){.gzrot{transform-box:fill-box;transform-origin:center;animation:gzrot .18s linear infinite alternate}}
 @keyframes gzrot{from{transform:scaleX(1)}to{transform:scaleX(.12)}}
 .gzu.hit .in{animation:gzsh .35s}
@@ -490,7 +492,8 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
 .gzstep{display:flex;align-items:center;gap:8px}.gzstep b{min-width:22px;text-align:center;font-size:22px;font-family:'Bricolage Grotesque',sans-serif}
 .gzstep .btn{min-width:44px;padding:2px 0;font-size:22px}
 .gzsd .gzic{width:44px;height:44px}
-#gznames .seat{grid-template-columns:auto minmax(0,1fr) auto}
+#gznames .seat{grid-template-columns:auto minmax(0,1fr) minmax(0,170px) auto}
+@media(max-width:520px){#gznames .seat{grid-template-columns:auto minmax(0,1fr) auto}#gznames .seat select.ty{grid-column:2}}
 .gzpal{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .gzpal button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:6px 6px;border-radius:14px;border:2.5px solid var(--line);background:var(--field);font-weight:800;font-size:12px;cursor:pointer;color:var(--ink);line-height:1.1}
 .gzpal button.on{border-color:var(--edge);background:color-mix(in srgb,var(--gold) 40%,var(--field));box-shadow:3px 3px 0 var(--edge)}
@@ -525,7 +528,7 @@ body[data-screen=game] .bgfx,body[data-screen=setup] .bgfx{opacity:.35}
    <div id="gznp" class="segs"></div>
    <h2>Los ejércitos</h2>
    <div id="gznames"></div>
-   <p class="note">Se juega en el mismo dispositivo, todos contra todos. Nadie ve lo que hacen los demás: al acabar el turno, se pasa sin mirar. Gana el último ejército en pie.</p>
+   <p class="note">Elige para cada ejército si lo lleva una persona 👤 o la máquina 🤖. Se juega en el mismo dispositivo, todos contra todos. Nadie ve lo que hacen los demás: al acabar el turno, se pasa sin mirar. Gana el último ejército en pie.</p>
    <h2>¿Cuánto tiempo tenéis?</h2>
    <div id="gztime" class="segs"></div>
    <p class="note" id="gztimenote"></p>
@@ -1834,8 +1837,8 @@ const KEY='ludo.gz',CKEY='ludo.gz.cfg',C=48;
 const TIPOS={
  fus:{n:'Fusilero',mov:4,vista:6,alc:6,pun:70,dan:1,vid:2,bal:6,v:'Disparar',d:'El soldado de siempre: ni muy rápido ni muy lento.'},
  tir:{n:'Tirador',mov:2,vista:8,alc:10,pun:80,dan:2,vid:1,bal:4,lejos:1,v:'Disparar',d:'El francotirador: tumbado, apunta con un rayo láser y dispara muy lejos sin perder puntería. Se mueve poco y aguanta solo un disparo.'},
- baz:{n:'Bazuca',mov:3,vista:5,alc:5,pun:65,dan:2,vid:2,bal:2,area:1,rompe:1,v:'Lanzar cohete con el tirachinas',d:'Lanza cohetes con un mini tirachinas: explotan, dañan también a los de alrededor y rompen cajas, sacos y murallas.'},
- gra:{n:'Granadero',mov:4,vista:5,alc:4,pun:70,dan:2,vid:2,bal:3,area:1,parab:1,v:'Lanzar bomba con el tirachinas',d:'Con su mini tirachinas lanza bombas por encima de los obstáculos. Explotan al tocar el suelo: quien está justo debajo recibe 2 de daño y los de al lado una herida, salvo que algo los cubra.'},
+ baz:{n:'Bazuca',mov:3,vista:5,alc:5,pun:65,dan:2,vid:2,bal:2,area:1,rompe:1,v:'Disparar la bazuca',d:'Lleva una bazuca al hombro que dispara cohetes: explotan, dañan también a los de alrededor y rompen cajas, sacos y murallas.'},
+ gra:{n:'Granadero',mov:4,vista:5,alc:4,pun:70,dan:2,vid:2,bal:3,area:1,parab:1,v:'Lanzar bomba',d:'Lanza bombas con la mano por encima de los obstáculos. Explotan al tocar el suelo: quien está justo debajo recibe 2 de daño y los de al lado una herida, salvo que algo los cubra.'},
  ame:{n:'Ametrallador',mov:2,vista:6,alc:6,pun:40,dan:1,vid:2,bal:9,raf:3,v:'Ráfaga de 3 balas',d:'Dispara una ráfaga de 3 balas: cada una puede acertar.'},
  exp:{n:'Explorador',mov:6,vista:9,alc:4,pun:55,dan:1,vid:1,bal:5,v:'Disparar',d:'Corre mucho y ve muy lejos: ideal para descubrir dónde está el enemigo.'},
  gen:{n:'General',mov:3,vista:6,alc:4,pun:60,dan:1,vid:3,bal:4,v:'Disparar',d:'El jefe. Si lo eliminan o lo capturan, su ejército pierde.'}};
@@ -1887,8 +1890,8 @@ const OBART={
 const POSE={
  fus:{h:[50,31],L:[['M44 87L46 64',7],['M57 87L54 64',7],['M50 63L50 43',14],['M45 46L41 55L49 58',5],['M55 46L60 51L56 57',5],['M33 67L68 33',4,1]]},
  tir:{h:[70,73],bx:38,L:[['M12 85L38 83',8],['M38 83L60 80',12],['M58 81L68 84L74 80',5],['M62 78L94 73',4,1]]},
- baz:{h:[46,33],L:[['M47 66L40 84L26 87',7],['M53 66L64 72L63 87',7],['M50 66L48 45',14],['M52 50L62 52L68 55',5],['M46 51L40 47L36 50',5]],x:'<g transform="translate(70 48) scale(1.15)"><path d="M0 15V0L-7 -11M0 0L7 -11" fill="none" stroke="#1f1a3a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 15V0L-7 -11M0 0L7 -11" fill="none" stroke="#b07a3e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 -11L-15 -2L7 -11" fill="none" stroke="#e0303a" stroke-width="2.2" stroke-linejoin="round"/><path d="M-17 -3l-7 -4v8z" fill="#59604a" stroke="#1f1a3a" stroke-width="1.5"/><circle cx="-15" cy="-2" r="3.4" fill="#ffb03d" stroke="#1f1a3a" stroke-width="1.3"/></g>'},
- gra:{h:[58,34],L:[['M48 66L40 76L30 86',7],['M53 66L61 76L70 85',7],['M50 67L55 45',14],['M53 48L43 39L37 31',5],['M56 50L66 46L72 38',5]],x:'<g transform="translate(72 38) scale(1.1)"><path d="M0 15V0L-7 -11M0 0L7 -11" fill="none" stroke="#1f1a3a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 15V0L-7 -11M0 0L7 -11" fill="none" stroke="#b07a3e" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M-7 -11L-15 -2L7 -11" fill="none" stroke="#e0303a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-15" cy="-2" r="5" fill="#3d4a2a" stroke="#1f1a3a" stroke-width="1.8"/></g>'},
+ baz:{h:[46,33],L:[['M47 66L40 84L26 87',7],['M53 66L64 72L63 87',7],['M50 66L48 45',14],['M52 50L60 56L66 50',5],['M46 51L38 52L34 47',5]],x:'<g stroke-linejoin="round"><path d="M20 47.5 86 38.5" stroke="#1f1a3a" stroke-width="12.5" stroke-linecap="round"/><path d="M20 47.5 86 38.5" stroke="#5c6b3a" stroke-width="8.5" stroke-linecap="round"/><path d="M24 45 82 37" stroke="#8a9a5c" stroke-width="2.4" stroke-linecap="round"/><path d="M14 44.5 22 43.4 23.4 53.2 15.4 54.3Z" fill="#3a4426" stroke="#1f1a3a" stroke-width="2"/><path d="M82 33.5 90 32.4 91.4 42.4 83.4 43.5Z" fill="#3a4426" stroke="#1f1a3a" stroke-width="2"/><path d="M90.5 33.5 98 37.3 91.6 41.6Z" fill="#e0303a" stroke="#1f1a3a" stroke-width="1.8"/><path d="M52 44 57 54" stroke="#1f1a3a" stroke-width="5.5" stroke-linecap="round"/><path d="M52 44 57 54" stroke="#3a4426" stroke-width="2.6" stroke-linecap="round"/><rect x="58" y="34.5" width="9" height="5.5" rx="1.5" transform="rotate(-8 62 37)" fill="#3a4426" stroke="#1f1a3a" stroke-width="1.6"/></g>'},
+ gra:{h:[58,34],L:[['M48 66L40 76L30 86',7],['M53 66L61 76L70 85',7],['M50 67L55 45',14],['M53 48L43 39L37 31',5],['M56 50L66 46L72 38',5]],x:'<g stroke-linejoin="round"><circle cx="74" cy="31" r="8.5" fill="#2b2f24" stroke="#1f1a3a" stroke-width="2.4"/><path d="M70.5 27.2a4.6 4.6 0 0 1 4-1.8" fill="none" stroke="#7d8670" stroke-width="2" stroke-linecap="round"/><rect x="74" y="20.5" width="5" height="4" rx="1" transform="rotate(25 76 22)" fill="#8d917a" stroke="#1f1a3a" stroke-width="1.4"/><path d="M78.5 20Q82 14 86 15" fill="none" stroke="#6b5530" stroke-width="2" stroke-linecap="round"/><g class="gzfuse"><circle cx="86.5" cy="14.5" r="3.6" fill="#ffb03d"/><circle cx="86.5" cy="14.5" r="1.8" fill="#fff3b0"/></g><path d="M41 62 61 60" stroke="#6b5530" stroke-width="3.5" stroke-linecap="round"/><circle cx="45" cy="64.5" r="4.4" fill="#2b2f24" stroke="#1f1a3a" stroke-width="1.8"/><circle cx="55" cy="63.5" r="4.4" fill="#2b2f24" stroke="#1f1a3a" stroke-width="1.8"/></g>'},
  ame:{h:[56,36],L:[['M47 66L40 84L26 87',7],['M53 66L64 72L63 87',7],['M50 66L53 46',14],['M51 50L62 56L68 54',5],['M55 49L66 51',5],['M84 53L79 67',3,1],['M84 53L89 67',3,1],['M46 57L93 52',6,1]]},
  exp:{h:[50,31],L:[['M44 87L46 64',7],['M57 87L54 64',7],['M50 63L50 43',14],['M38 73L44 47',4,1],['M46 46L42 58',5],['M54 46L68 41L84 34',5]]},
  gen:{h:[50,31],cap:1,L:[['M45 87L46 64',7],['M55 87L54 64',7],['M50 63L50 43',14],['M45 46L43 61',5],['M55 46L64 42L59 31',5]],x:'<path d="M50 48l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#ffd23d" stroke="#1f1a3a" stroke-width="1"/>'}};
@@ -1902,13 +1905,14 @@ document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="p
 const ico=(t,s=0,cl='gzic')=>`<svg class="${cl}" viewBox="0 0 100 100" style="--sf:${ARM[s].f};--ss:${ARM[s].s}" aria-hidden="true"><use href="#gzs-${t}"${s?' transform="translate(100 0) scale(-1 1)"':''}/></svg>`;
 const hearts=u=>'❤'.repeat(Math.max(0,u.v))+'<span style="opacity:.3">'+'❤'.repeat(Math.max(0,TIPOS[u.t].vid-u.v))+'</span>';
 
-let cfg=Object.assign({n:2,tk:true,man:'rand',pre:'med',size:'m',c:{...PRE.med.c},names:['','','','','',''],fog:true,gen:true,cs:44},store.get(CKEY)||{});
-while(cfg.names.length<6)cfg.names.push('');
+let cfg=Object.assign({cpu:[false,false,false,false,false,false],n:2,tk:true,man:'rand',pre:'med',size:'m',c:{...PRE.med.c},names:['','','','','',''],fog:true,gen:true,cs:44},store.get(CKEY)||{});
+while(cfg.names.length<6)cfg.names.push('');cfg.cpu=cfg.cpu||[];while(cfg.cpu.length<6)cfg.cpu.push(false);
 const saveCfg=()=>store.set(CKEY,cfg);
 let G=null,U={};
 const resetU=()=>{U={sel:null,pend:null,tool:'R',from:null,dt:null,busy:false,endAsk:false,msg:'',sym:true}};resetU();
 const save=()=>{if(G&&G.ph!=='end')store.set(KEY,G)};
-const nm=s=>G.names[s]||'Ejército '+ARM[s].n;
+const nm=s=>G.names[s]||(G.cpu&&G.cpu[s]?'Máquina ':'Ejército ')+ARM[s].n;
+const isCpu=s=>!!(G&&G.cpu&&G.cpu[s]);
 const de=s=>G.np>2?` (${ARM[s].n})`:'';
 const flip=s=>{const r=G.zr[s];return (r.x0+r.x1)/2>G.w/2+.5};
 
@@ -1980,7 +1984,7 @@ function setup(){renderSetup();show('gzsetup')}
 function total(){return ORD.reduce((a,t)=>a+(cfg.c[t]||0),0)}
 function renderSetup(){
  $('#gznp').innerHTML=[2,3,4,5,6].map(n=>`<button class="seg${cfg.n===n?' on':''}" data-n="${n}">${n}</button>`).join('');
- $('#gznames').innerHTML=[...Array(cfg.n).keys()].map(s=>`<div class="seat"><span class="dot" style="--c:${ARM[s].f}"></span><input id="gzn${s}" maxlength="18" placeholder="Ejército ${ARM[s].n}" value="${esc(cfg.names[s]||'')}" aria-label="Nombre del ejército ${ARM[s].n}"><span class="gzsd">${ico('fus',s)}</span></div>`).join('');
+ $('#gznames').innerHTML=[...Array(cfg.n).keys()].map(s=>`<div class="seat"><span class="dot" style="--c:${ARM[s].f}"></span><input id="gzn${s}" maxlength="18" placeholder="Ejército ${ARM[s].n}" value="${esc(cfg.names[s]||'')}" aria-label="Nombre del ejército ${ARM[s].n}"><select class="ty" data-cpu="${s}" aria-label="Quién lleva el ejército ${ARM[s].n}"><option value="0"${cfg.cpu[s]?'':' selected'}>👤 Persona</option><option value="1"${cfg.cpu[s]?' selected':''}>🤖 Máquina</option></select><span class="gzsd">${ico('fus',s)}</span></div>`).join('');
  $('#gztime').innerHTML=Object.entries(PRE).map(([k,p])=>`<button class="seg${cfg.pre===k?' on':''}" data-pre="${k}" style="font-size:17px;padding:0 14px">${p.n}</button>`).join('')+`<button class="seg${cfg.pre==='cus'?' on':''}" data-pre="cus" style="font-size:17px;padding:0 14px">A medida</button>`;
  $('#gztimenote').textContent=cfg.pre==='cus'?'Tú eliges cuántos soldados de cada tipo tiene cada ejército.':`Partida ${PRE[cfg.pre].n.toLowerCase()}: ${PRE[cfg.pre].t}. Puedes cambiar los soldados aquí abajo.`;
  const tot=total();
@@ -1994,6 +1998,7 @@ $('#gzarmy').addEventListener('click',e=>{const b=e.target.closest('[data-t]');i
 $('#gzman').addEventListener('click',e=>{const b=e.target.closest('[data-man]');if(!b)return;const v=b.dataset.man;cfg.man=/^\d$/.test(v)?+v:v;saveCfg();renderSetup()});
 $('#gznp').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;cfg.n=+b.dataset.n;if(cfg.n>=4&&cfg.size==='s')cfg.size='m';if(cfg.n>=5&&cfg.size==='m')cfg.size='l';saveCfg();renderSetup()});
 $('#gzsize').addEventListener('click',e=>{const b=e.target.closest('[data-size]');if(!b)return;cfg.size=b.dataset.size;saveCfg();renderSetup()});
+$('#gznames').addEventListener('change',e=>{const c=e.target.dataset.cpu;if(c!=null){cfg.cpu[+c]=e.target.value==='1';saveCfg()}});
 $('#gznames').addEventListener('input',e=>{const m=/^gzn(\d)$/.exec(e.target.id);if(m){cfg.names[+m[1]]=e.target.value;saveCfg()}});
 $('#gzoFog').addEventListener('change',e=>{cfg.fog=e.target.checked;saveCfg()});
 $('#gzoGen').addEventListener('change',e=>{cfg.gen=e.target.checked;saveCfg()});
@@ -2004,7 +2009,7 @@ $('#gzstart').addEventListener('click',()=>newGame());
 
 function newGame(){const S=SIZES[cfg.size],np=cfg.n,A=()=>[...Array(np)].map(()=>[]);resetU();
  G={v:1,np,zr:zonesFor(np,S.w,S.h),out:Array(np).fill(0),w:S.w,h:S.h,m:genMap(S.w,S.h,np),tun:GT,man:cfg.man==='rand'?Math.floor(Math.random()*np):cfg.man==='none'||cfg.man>=np?null:cfg.man,u:[],nid:1,ph:'edit',turn:0,round:1,fog:cfg.fog,gen:!!cfg.gen,tko:cfg.tk!==false,tk:[],hlo:cfg.hl!==false,hl:[],lim:cfg.lim!==false?2:0,na:0,
-  names:cfg.names.slice(0,np).map(n=>(n||'').trim()),c:{...cfg.c},spot:A(),rep:A(),shown:A(),
+  names:cfg.names.slice(0,np).map(n=>(n||'').trim()),cpu:cfg.cpu.slice(0,np).map(Boolean),c:{...cfg.c},spot:A(),rep:A(),shown:A(),
   st:[...Array(np)].map(()=>({shots:0,hits:0,kills:0,caps:0,lost:0}))};
  stampMansion();placeTanks();placeHelis();save();show('gzgame');draw();panel();$('#gzfield').scrollTo(0,0)}
 
@@ -2104,9 +2109,12 @@ async function fxShot(u,x,y,ok){const [ax,ay]=cc(u.x,u.y),[bx,by]=cc(x,y);let ex
  const g=fx(`<circle cx="${ax}" cy="${ay-6}" r="10" fill="#ffe27a" class="gzflash"/><line x1="${ax}" y1="${ay-6}" x2="${ex}" y2="${ey}" stroke="#fff6b0" stroke-width="4" stroke-linecap="round" class="gzflash"/>`);
  Snd.t(1500,.03,'square',.08);Snd.t(160,.09,'sawtooth',.07);await sleep(240);g.remove();
  if(ok){const e=uAt(x,y),q=e&&el(e);if(q){q.classList.remove('hit');void q.getBBox();q.classList.add('hit')}Snd.thud()}await sleep(120)}
-async function fxProj(u,x,y,arc){const [ax,ay]=cc(u.x,u.y),[bx,by]=cc(x,y),d=dist(ax,ay,bx,by),sl=!u.tk,hgt=arc?Math.max(60,d*.45):sl?Math.min(40,d*.12):0;
- if(sl){const dx=bx-ax,dy=by-ay,n=Math.hypot(dx,dy)||1,px=ax-dx/n*14,py=ay-10-dy/n*14;const sg=fx(`<path d="M${ax-6} ${ay-16}L${px} ${py}L${ax+6} ${ay-16}" fill="none" stroke="#e0303a" stroke-width="3" class="gzflash"/>`);Snd.t(900,.06,'triangle',.07);setTimeout(()=>Snd.t(420,.1,'triangle',.06),70);await sleep(150);sg.remove()}
- const g=fx(arc?'<circle r="7" fill="#3d4a2a" stroke="#1f1a3a" stroke-width="2"/>':'<g><path d="M-16 0h22" stroke="#ffb03d" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M-6 -4h14l5 4-5 4h-14z" fill="#59604a" stroke="#1f1a3a" stroke-width="2"/></g>'),a=Math.atan2(by-ay,bx-ax)*180/Math.PI;
+async function fxProj(u,x,y,arc){const [ax,ay]=cc(u.x,u.y),[bx,by]=cc(x,y),d=dist(ax,ay,bx,by),sl=!u.tk,hgt=arc?Math.max(60,d*.45):0;
+ if(sl){const dx=bx-ax,dy=by-ay,n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n;
+  const sg=arc?fx(`<path d="M${ax-4} ${ay-8}q${ux*10} -22 ${ux*22} -18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" class="gzflash"/>`)
+   :fx(`<circle cx="${ax+ux*20}" cy="${ay-8+uy*20}" r="9" fill="#ffe27a" class="gzflash"/><circle cx="${ax-ux*20}" cy="${ay-8-uy*20}" r="11" fill="#cfc8b8" opacity=".8" class="gzboom gzsmoke"/><circle cx="${ax-ux*30}" cy="${ay-8-uy*30}" r="8" fill="#ff8a3d" opacity=".7" class="gzflash"/>`);
+  arc?(Snd.t(600,.08,'triangle',.06),setTimeout(()=>Snd.t(300,.12,'triangle',.05),60)):(Snd.t(120,.18,'sawtooth',.1),Snd.t(900,.05,'square',.06));await sleep(arc?120:170);setTimeout(()=>sg.remove(),300)}
+ const g=fx(arc?'<g><circle r="7" fill="#2b2f24" stroke="#1f1a3a" stroke-width="2"/><path d="M3 -6q3 -4 6 -3" fill="none" stroke="#6b5530" stroke-width="1.6"/><circle cx="9" cy="-9" r="2.6" fill="#ffb03d"/></g>':'<g><path d="M-16 0h22" stroke="#ffb03d" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="M-6 -4h14l5 4-5 4h-14z" fill="#59604a" stroke="#1f1a3a" stroke-width="2"/></g>'),a=Math.atan2(by-ay,bx-ax)*180/Math.PI;
  Snd.t(arc?500:300,.25,arc?'triangle':'sawtooth',.06);const dur=arc?620:420,t0=performance.now();
  await new Promise(res=>{const st=now=>{const k=Math.min(1,(now-t0)/dur),px=ax+(bx-ax)*k,py=ay+(by-ay)*k-hgt*4*k*(1-k);g.setAttribute('transform',`translate(${px} ${py})${arc?` rotate(${k*540})`:` rotate(${a})`}`);k<1?requestAnimationFrame(st):res()};requestAnimationFrame(st)});
  g.remove()}
@@ -2222,7 +2230,57 @@ const noMore=()=>G.lim&&(G.na||0)>=G.lim;                   // ya ha gastado sus
 const canAct=u=>!fresh(u)||!noMore();
 const spend=u=>{if(fresh(u))G.na=(G.na||0)+1};
 const done=u=>u.act||(u.moved&&!u.mp)||(fresh(u)&&noMore());
-function veil(){const s=G.turn,dep=G.ph==='dep';
+/* ---- la máquina ---- */
+function aiDeploy(s){if(!G||G.ph!=='dep')return;G.u=G.u.filter(o=>o.s!==s);const F=freeZone(s),cx=G.w/2,cy=G.h/2;
+ let list=ORD.flatMap(t=>Array(G.c[t]||0).fill(t));if(G.gen&&!list.includes('gen'))list.push('gen');if(!list.length)list=['fus','fus','gen'];
+ F.sort((a,b)=>dist(b[0],b[1],cx,cy)-dist(a[0],a[1],cx,cy));                       // de más lejos del centro a más cerca
+ const back=list.filter(t=>t==='gen'||t==='tir'),front=list.filter(t=>t!=='gen'&&t!=='tir');
+ for(const t of back){if(!F.length)break;const i=Math.floor(Math.random()*Math.min(3,F.length));const [x,y]=F.splice(i,1)[0];G.u.push(mkU(s,t,x,y))}
+ F.reverse();for(const t of front){if(!F.length)break;const i=Math.floor(Math.random()*Math.min(6,F.length));const [x,y]=F.splice(i,1)[0];G.u.push(mkU(s,t,x,y))}
+ G.st[s].n=G.u.filter(o=>o.s===s).length;
+ if(s<G.np-1){G.turn=s+1;save();veil()}else{G.ph='play';G.turn=0;G.round=1;startTurn(0);save();veil()}}
+function aiKnown(s){const V=visGrid(s),E=G.u.filter(e=>e.s!==s&&seen(s,e,V)).map(e=>({x:e.x,y:e.y,e}));
+ for(const p of G.spot[s]||[])if(!E.some(q=>q.e&&q.e.id===p.id))E.push({x:p.x,y:p.y});return E}
+function aiShots(s){const out=[];
+ for(const u of G.u){if(u.s!==s||!fresh(u)||!canAct(u))continue;
+  for(const t of targets(u)){
+   if(t.up){const p=t.up.d&&G.u.find(o=>o.id===t.up.d);if(!p)continue;out.push({u,t,sc:upChance(u,t.x,t.y).p*1.6,k:'up'});continue}
+   if(!t.e)continue;const e=t.e,big=e.t==='gen'?2.2:1;
+   if(t.sh){const T=W(u),{p}=chance(u,t.x,t.y);
+    if(T.area&&G.u.some(o=>o.s===s&&!o.tk&&!o.hl&&cheb(o,{x:t.x,y:t.y})<=1))continue;   // no darse a sí mismo
+    const n=T.area?T.dan:Math.min(T.raf||1,amm(u))*T.dan;out.push({u,t,sc:p*Math.min(n,e.v)*(n>=e.v?1.5:1)*big,k:'sh'})}
+   if(t.pp){const {p}=chance(u,t.x,t.y,1);out.push({u,t,sc:p*(e.v<=1?1.5:1)*big*.9,k:'pp'})}
+   if(t.cp&&!protectedU(e))out.push({u,t,sc:capChance(e)*1.3*big,k:'cp'})}}
+ return out.sort((a,b)=>b.sc-a.sc)}
+function aiSpot(u,x,y,E,s){const c=at(x,y);let sc=0;
+ if(u.t==='gen'){const d=E.length?Math.min(...E.map(q=>dist(x,y,q.x,q.y))):20;sc=Math.min(d,9)*.5}
+ else if(E.length){const R=W(u).alc,d=Math.min(...E.map(q=>dist(x,y,q.x,q.y)));sc=-Math.abs(d-Math.max(2,R-1))-d*.05}
+ else{let best=1e9;for(let k=0;k<G.np;k++){if(k===s||G.out[k])continue;const r=G.zr[k];best=Math.min(best,dist(x,y,(r.x0+r.x1)/2,(r.y0+r.y1)/2))}sc=-best}
+ if(c==='B')sc+=1.5;if(c==='Q')sc+=1.5;if(c==='F')sc+=1;
+ if(c==='K')sc+=amm(u)<=1?6:2.5;
+ const tk=tankAt(x,y),hl=heliAt(x,y);if(!u.tk&&!u.hl&&u.t!=='gen'&&((tk&&!tk.d)||(hl&&!hl.d)))sc+=7;
+ return sc}
+function aiMoves(s){const E=aiKnown(s),out=[];
+ for(const u of G.u){if(u.s!==s||!fresh(u)||!canAct(u)||!u.mp)continue;const here=aiSpot(u,u.x,u.y,E,s);let best=null;
+  for(const [k,r] of reach(u)){if(r.occ||r.no)continue;const sc=aiSpot(u,k%G.w,(k/G.w)|0,E,s)+Math.random()*.3;if(!best||sc>best.sc)best={k,sc}}
+  if(best&&best.sc-here>.6)out.push({u,k:best.k,gain:best.sc-here})}
+ return out.sort((a,b)=>b.gain-a.gain)}
+async function aiTurn(s){if(!G||G.ph!=='play'||G.turn!==s)return;U.ai=true;U.sel=null;U.pend=null;
+ const alive=()=>G&&G.ph==='play'&&G.turn===s&&!!$('#gzgame').classList.contains('on');
+ for(let guard=0;guard<60&&alive();guard++){
+  const sh=aiShots(s)[0];
+  if(sh&&sh.sc>=22){const {u,t,k}=sh;U.sel=u.id;U.pend={x:t.x,y:t.y};
+   if(k==='cp')await capture(u,t.e);else await fire(u,t.x,t.y,k==='pp');await sleep(250);continue}
+  const mv=aiMoves(s)[0];if(!mv)break;U.sel=mv.u.id;await moveTo(mv.u,mv.k);mv.u.mp=0;await sleep(150)}
+ if(!alive())return;
+ for(const u of G.u)if(u.s===s&&fresh(u)){u.act=1;u.mp=0}
+ U.ai=false;U.sel=null;U.pend=null;U.msg='';save();endTurn()}
+function veil(){const s=G.turn,dep=G.ph==='dep',hum=[...Array(G.np).keys()].filter(k=>!isCpu(k)&&!G.out[k]).length;
+ if(isCpu(s)){U.ai=true;$('#gzveiltxt').innerHTML=`🤖 <b>${esc(nm(s))}</b> está ${dep?'colocando sus soldados':'pensando su jugada'}…`;$('#gzveilgo').hidden=true;
+  $('#gzveil').style.setProperty('--c',ARM[s].f);$('#gzveil').hidden=false;$('#gzlist').innerHTML='';$('#gzpanel').innerHTML='';$('#gzmsg').innerHTML='';
+  setTimeout(()=>{if(!G||G.turn!==s||!$('#gzgame').classList.contains('on'))return;dep?aiDeploy(s):aiTurn(s)},700);return}
+ U.ai=false;$('#gzveilgo').hidden=false;
+ if(hum<=1&&G.np>1){$('#gzveiltxt').innerHTML=dep?`Coloca tus soldados, <b>${esc(nm(s))}</b>.`:`Te toca, <b>${esc(nm(s))}</b>.`;$('#gzveil').style.setProperty('--c',ARM[s].f);$('#gzveil').hidden=false;$('#gzb').innerHTML='';$('#gzlist').innerHTML='';$('#gzpanel').innerHTML='';$('#gzmsg').innerHTML='';return}
  $('#gzveiltxt').innerHTML=`${dep?'Le toca colocar sus soldados a':'Le toca a'} <b>${esc(nm(s))}</b>.<br>${G.np===2?`${esc(nm(1-s))}, ¡no mires la pantalla!`:'Los demás, ¡no miréis la pantalla!'}`;
  $('#gzveil').style.setProperty('--c',ARM[s].f);$('#gzveil').hidden=false;$('#gzb').innerHTML='';$('#gzlist').innerHTML='';$('#gzpanel').innerHTML='';$('#gzmsg').innerHTML=''}
 $('#gzveilgo').addEventListener('click',()=>{$('#gzveil').hidden=true;resetUKeep();
@@ -2278,7 +2336,7 @@ function panel(){if(!G)return;const ph=G.ph,s=G.turn,col=ph==='edit'?'var(--gold
   list.map(u=>`<li><button data-sel="${u.id}" class="${U.sel===u.id?'on':''}">${ico(u.t,u.s)}<span>${TIPOS[u.t].n}${u.tk?' 🛞':u.hl?' 🚁':''}<br><small style="margin:0">${hearts(u)} · 🎒${amm(u)}${u.pi?` · 🔫${u.pi}`:''}</small></span><small>${ph==='play'?(u.act?'✓ disparó':u.moved?(u.mp?`👟 ${u.mp}`:'✓ movió'):noMore()?'—':'listo'):''}</small></button></li>`).join('')||'<li class="note">Nadie todavía.</li>'}
 
 /* ---- toques ---- */
-$('#gzb').addEventListener('click',e=>{if(!G||U.busy||!$('#gzveil').hidden)return;const r=$('#gzb').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/cfg.cs),y=Math.floor((e.clientY-r.top)/cfg.cs);if(!inb(x,y))return;
+$('#gzb').addEventListener('click',e=>{if(!G||U.busy||U.ai||!$('#gzveil').hidden)return;const r=$('#gzb').getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/cfg.cs),y=Math.floor((e.clientY-r.top)/cfg.cs);if(!inb(x,y))return;
  const ph=G.ph;
  if(ph==='edit')return editTap(x,y);
  if(ph==='dep')return depTap(x,y);
@@ -2329,7 +2387,7 @@ function depTap(x,y){const s=G.turn,o=uAt(x,y);U.msg='';
  else if(U.dt){G.u.push(mkU(s,U.dt,x,y));Snd.step()}
  save();draw();panel()}
 function freeZone(s){const out=[];for(let y=0;y<G.h;y++)for(let x=0;x<G.w;x++)if(inZone(s,x,y)&&!OB[at(x,y)].blk&&!uAt(x,y)&&!tankAt(x,y)&&!heliAt(x,y))out.push([x,y]);return out}
-$('#gzpanel').addEventListener('click',e=>{if(!G||U.busy)return;const b=e.target.closest('button');if(!b||b.disabled)return;
+$('#gzpanel').addEventListener('click',e=>{if(!G||U.busy||U.ai)return;const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.tool){dropTunA();U.tool=b.dataset.tool;U.from=null;U.msg=b.dataset.tool==='M'?'Toca un obstáculo y luego la casilla adonde quieres llevarlo.':b.dataset.tool==='T'?'🕳️ Toca dónde <b>entra</b> el túnel y después dónde <b>sale</b>.':'';draw();panel();return}
  if(b.dataset.dt){U.dt=b.dataset.dt;panel();return}
  const a=b.dataset.a,s=G.turn,u=U.sel&&G.u.find(o=>o.id===U.sel);
@@ -2373,11 +2431,11 @@ $('#gzzin').addEventListener('click',()=>zoom(8));$('#gzzout').addEventListener(
 const sl=()=>$('#gzsnd').textContent='Sonido: '+(Snd.on?'sí':'no');sl();
 $('#gzsnd').addEventListener('click',()=>{Snd.on=!Snd.on;store.set('ludo.sound',Snd.on);sl();['#snd','#esnd','#dsnd'].forEach(id=>{const o=$(id);if(o)o.textContent='Sonido: '+(Snd.on?'sí':'no')})});
 $('#gzrules').addEventListener('click',()=>modal(`<h2>Guerra Mundial Z</h2><p><b>Reglas provisionales</b>: es un juego inventado y las iremos afinando.</p>
-<h3>Cómo se gana</h3><ul><li>Se juega de 2 a 6, todos contra todos. Un ejército queda derrotado cuando pierde a todos sus soldados (o a su General, si está activado). Gana el último que queda en pie.</li><li>Si está activado, también atrapando o eliminando al <b>General</b> enemigo.</li></ul>
+<h3>Cómo se gana</h3><ul><li>🤖 Cada ejército lo puede llevar una persona o <b>la máquina</b> (se elige al preparar la partida). La máquina coloca sus soldados y juega sola: solo ve lo que ven sus soldados, igual que vosotros.</li><li>Se juega de 2 a 6, todos contra todos. Un ejército queda derrotado cuando pierde a todos sus soldados (o a su General, si está activado). Gana el último que queda en pie.</li><li>Si está activado, también atrapando o eliminando al <b>General</b> enemigo.</li></ul>
 <h3>Antes de empezar</h3><ul><li>Se pone el campo de batalla: rocas, sacos terreros, arbustos, cajas, agua, murallas y túneles. Se pueden poner, quitar y mover.</li><li>Cada uno coloca <b>todos los soldados que quiera</b> en su zona sin que el otro mire (solo un General).</li><li>También se ponen <b>cajas de suministros</b> 📦.</li></ul>
 <h3>Tu turno</h3><ul><li>✌️ Si está activado, en cada turno solo puedes hacer <b>2 acciones</b>: mover o disparar con 2 soldados (bajarse de un vehículo, empujar una caja o capturar también cuentan). Un soldado que ya se ha movido puede seguir andando lo que le quede de pasos sin gastar otra acción.</li><li>Cada soldado elige <b>moverse o disparar</b>, no las dos cosas. Si se mueve, puede andar hasta sus 👟 pasos (también en diagonal), en uno o varios tramos. Si no se mueve, puede disparar o intentar capturar.</li><li>Los arbustos cuestan 2 pasos. Rocas, sacos, cajas y agua no se pueden atravesar.</li><li>Una caja se puede empujar (2 pasos) si detrás hay sitio.</li><li>Al acabar, pulsa «Terminar turno» y pasa el dispositivo sin mirar.</li></ul>
 <h3>No ves al enemigo</h3><ul><li>Solo ves lo que ven tus soldados 👁. Rocas, cajas y arbustos tapan la vista; los sacos y el agua no.</li><li>Un soldado metido en un arbusto solo se ve desde muy cerca.</li><li>Quien dispara se delata: el otro verá desde dónde (marca roja «!»).</li><li>Al empezar tu turno te contamos qué te ha pasado mientras no mirabas.</li></ul>
-<h3>Disparar</h3><ul><li>Las balas son limitadas: cada soldado lleva su munición 🎒 y siempre ves cuántas le quedan (el número amarillo junto al soldado). El Bazuca lleva cohetes y el Granadero bombas. Sin munición no puede disparar.</li><li>El <b>francotirador</b> (Tirador) apunta con un rayo láser 🔴: mantén pulsado el botón para apuntar y, al soltarlo, dispara.</li><li>Antes de disparar ves el % de acierto. Cuanto más lejos, menos puntería (salvo el Tirador).</li><li>Tras sacos terreros −30%, escondido en un arbusto −20%, a bocajarro +15%.</li><li>El Bazuca y el Granadero lanzan sus cohetes y bombas con un <b>mini tirachinas</b>. Explotan al tocar el suelo: el que está justo debajo recibe todo el daño y los de las casillas de al lado se llevan una herida (¡también los tuyos!), salvo que estén cubiertos por una roca, una caja o sacos terreros que queden entre ellos y la explosión. Además rompen cajas y sacos. La bomba pasa por encima de los obstáculos.</li></ul>
+<h3>Disparar</h3><ul><li>Las balas son limitadas: cada soldado lleva su munición 🎒 y siempre ves cuántas le quedan (el número amarillo junto al soldado). El Bazuca lleva cohetes y el Granadero bombas. Sin munición no puede disparar.</li><li>El <b>francotirador</b> (Tirador) apunta con un rayo láser 🔴: mantén pulsado el botón para apuntar y, al soltarlo, dispara.</li><li>Antes de disparar ves el % de acierto. Cuanto más lejos, menos puntería (salvo el Tirador).</li><li>Tras sacos terreros −30%, escondido en un arbusto −20%, a bocajarro +15%.</li><li>El Bazuca dispara cohetes con su <b>bazuca</b> 🚀 y el Granadero lanza <b>bombas</b> 💣 con la mano. Explotan al tocar el suelo: el que está justo debajo recibe todo el daño y los de las casillas de al lado se llevan una herida (¡también los tuyos!), salvo que estén cubiertos por una roca, una caja o sacos terreros que queden entre ellos y la explosión. Además rompen cajas y sacos. La bomba pasa por encima de los obstáculos.</li></ul>
 <h3>Murallas y túneles</h3><ul><li>🧱 Las <b>murallas</b> no se pueden cruzar, tapan la vista y protegen de las explosiones. Solo el Bazuca puede romperlas.</li><li>🕳️ Los <b>túneles</b> van por parejas con el mismo número: el que entra por uno sale por el otro (cuesta 1 paso). Dentro del túnel el enemigo no te ve (salvo que esté pegado a ti) y las explosiones no te hacen nada.</li></ul>
 <h3>La mansión 🏚️</h3><ul><li>Un ejército puede tener una mansión pegada a su zona, con habitaciones y pasillos. Su dueño puede colocar soldados dentro.</li><li>Desde fuera no se ve a quien está dentro (salvo que estés pegado a él) y las paredes no se pueden atravesar ni romper.</li><li>Disparar a alguien de dentro tiene −30%, y la metralla de las bombas no entra: solo le daña si la bomba le cae justo encima.</li><li>Cualquiera puede entrar por las puertas… ¡si se atreve!</li><li>En el editor, con «Pared» y «Suelo» podéis dibujar vuestras propias mansiones y pasillos.</li></ul>
 <h3>Trincheras y tanques</h3><ul><li>⛏️ Las <b>trincheras</b> son zanjas por las que se anda normal. Metido en una, te disparan con −25% (salvo que estén pegados a ti) y la metralla de las bombas no te alcanza: solo te daña si la bomba cae justo encima.</li><li>🛞 Hay <b>2 tanques</b> esparcidos por el campo. Cualquier soldado se sube andando hasta él (ahí se acaba su movimiento). En el tanque anda ${TANK.mov} pasos, aplasta arbustos y dispara el cañón (alcance ${TANKW.alc}, explota como un cohete, ${TANK.bal} proyectiles).</li><li>Las balas y las pistolas rebotan en el tanque: solo le quitan blindaje los cohetes, las bombas y otros cañones que le caen encima. Con ${TANK.vid} de blindaje; si se queda sin él, revienta y el de dentro sale con una herida.</li><li>No entra en túneles ni en la mansión, y por las trincheras cuesta 2 pasos. Para bajarse, «Bajarse del tanque» (en vez de moverse o disparar).</li></ul>
@@ -2386,7 +2444,7 @@ $('#gzrules').addEventListener('click',()=>modal(`<h2>Guerra Mundial Z</h2><p><b
 <h3>Capturar</h3><ul><li>Pegado a un enemigo que no tenga compañeros al lado: 100% si le queda 1 ❤, 60% con 2 y 30% con 3.</li></ul>
 <h3>Los soldados</h3><ul class="gzrl">${ORD.map(t=>{const T=TIPOS[t];return `<li>${ico(t)}<span><b>${T.n}</b> — 👟 ${T.mov} · 🎯 ${T.alc} · puntería ${T.pun}%${T.raf?` ×${T.raf}`:''} · daño ${T.dan} · ❤ ${T.vid} · 👁 ${T.vista} · 🎒 ${T.bal} ${am(t)}<br><small>${T.d}</small></span></li>`}).join('')}</ul>
 <div class="go"><button class="btn" data-close>¡Entendido!</button></div>`,true));
-function leave(){if(G&&G.ph!=='end')save();U.busy=false;$('#gzveil').hidden=true;renderHub();show('hub')}
+function leave(){if(G&&G.ph!=='end')save();U.busy=false;U.ai=false;$('#gzveil').hidden=true;renderHub();show('hub')}
 $('#gzback').addEventListener('click',leave);
 function hasSave(){const s=store.get(KEY);return !!(s&&s.ph&&s.ph!=='end')}
 function resume(){const s=store.get(KEY);if(!s)return setup();G=s;G.tk=G.tk||[];G.hl=G.hl||[];if(G.lim==null)G.lim=0;if(!G.zr){G.np=2;G.zr=zonesFor(2,G.w,G.h);G.out=[0,0]}for(const u of G.u){if(u.b==null)u.b=TIPOS[u.t].bal;u.pi=u.pi||0}resetU();show('gzgame');if(G.ph==='edit'){draw();panel()}else veil()}
